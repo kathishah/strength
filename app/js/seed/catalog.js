@@ -528,6 +528,43 @@ export const EXERCISES = {
     type: "dumbbell",
     start: "5 lbs per hand"
   },
+  "db-preacher-curl": {
+    name: "Dumbbell Preacher Curl",
+    notes: "Use a preacher bench, or stand behind an incline bench with the back of your upper arm on the sloped pad, one arm at a time. Lower for 3–4 s to a nearly straight elbow, without dropping into the bottom. Turn your little finger up as you lift. Last set: add a few half reps from the bottom.",
+    gifUrl: "img/db-preacher-curl.gif",
+    attribution: { label: "StrengthLog", url: "https://www.strengthlog.com/dumbbell-preacher-curl/" },
+    tags: ["Biceps"],
+    type: "dumbbell",
+    start: "10 lbs per hand"
+  },
+  "ez-bar-curl": {
+    name: "Strict EZ Bar Curl",
+    notes: "Stand with your head, upper back and glutes against a wall, elbows by your sides. No swinging. Lower for 3–4 s all the way down. Last set: add a few half reps from the bottom.",
+    gifUrl: "img/ez-bar-curl.gif",
+    attribution: { label: "StrengthLog", url: "https://www.strengthlog.com/ez-curl/" },
+    tags: ["Biceps"],
+    type: "barbell",
+    start: "30 lbs (bar included)"
+  },
+  "face-away-cable-curl": {
+    name: "Face-Away Cable Curl",
+    notes: "Low-to-hand-height cable behind you, step forward so your arm starts behind your body. Curl with the elbow still, turning the little finger up, and lower for 3–4 s to full stretch. Last set: add a few half reps from the bottom.",
+    gifUrl: "img/face-away-cable-curl.gif",
+    attribution: { label: "StrengthLog", url: "https://www.strengthlog.com/bayesian-curl/" },
+    tags: ["Biceps"],
+    type: "cable",
+    start: "10 lbs per side"
+  },
+  "cross-body-hammer-curl": {
+    name: "Cross-Body Hammer Curl",
+    notes: "Thumb up, curl one dumbbell across toward the opposite shoulder, then lower slowly. Alternate arms without swinging.",
+    gifUrl: "img/cross-body-hammer-curl.mp4",
+    clip: true, // a video the owner supplied: no source URL (spec 4.5.6)
+    attribution: { label: "", url: "" },
+    tags: ["Brachialis", "Forearms"],
+    type: "dumbbell",
+    start: "15 lbs per hand"
+  },
   "hip-flexor-stretch": {
     name: "Half-Kneeling Hip Flexor Stretch",
     gifUrl: "img/hip-flexor-stretch.gif",

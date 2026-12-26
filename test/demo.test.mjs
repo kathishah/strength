@@ -134,9 +134,9 @@ describe('boot in demo mode', () => {
     assert.equal(dom.byId('app').hidden, false);
     const screen = dom.byId('screen').textContent;
     assert.match(screen, /Goblet Squat/);
-    assert.match(screen, /Face Pull/);
+    assert.match(screen, /Reverse Pec Deck/);
     assert.match(screen, /\+5 lbs from 20/, 'the increase due today');
-    assert.match(dom.byId('app-header').textContent, /Workout A · 0\/6 done/);
+    assert.match(dom.byId('app-header').textContent, /Workout A · 0\/7 done/);
     assert.deepEqual(log.fetches, []);
   });
 

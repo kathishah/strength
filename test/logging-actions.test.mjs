@@ -58,8 +58,8 @@ describe('Done on an exercise', () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
     w.advance(120);
-    await done(w, id, 'goblet-squat');
-    const logged = setsOf(w, id, 'goblet-squat');
+    await done(w, id, 'db-bench-press');
+    const logged = setsOf(w, id, 'db-bench-press');
     assert.equal(logged.length, 3);
     assert.deepEqual(logged.map((s) => [s.setNumber, s.weightLbs, s.reps, s.suggestedWeightLbs, s.suggestionSource, s.completed]), [
       [1, 20, 8, 20, 'starting', true], [2, 20, 8, 20, 'starting', true], [3, 20, 8, 20, 'starting', true],
@@ -72,46 +72,46 @@ describe('Done on an exercise', () => {
   test('a changed weight and reps are what is logged, and the card turns to done with a summary', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    const c = card(w.view(id), 'goblet-squat');
-    w.actions.setAll(id, 'goblet-squat', [1, 2, 3], 'weightLbs', 25);
-    w.actions.setValue(id, 'goblet-squat', 3, 'weightLbs', 27.5);
-    w.actions.setAll(id, 'goblet-squat', [1, 2, 3], 'reps', 10);
-    assert.deepEqual(card(w.view(id), 'goblet-squat').rows.map((r) => [r.weightLbs, r.reps]), [[25, 10], [25, 10], [27.5, 10]]);
-    await w.actions.saveExercise(id, { exerciseId: 'goblet-squat', rows: card(w.view(id), 'goblet-squat').rows, suggestion: c.suggestion });
-    const after = card(w.view(id), 'goblet-squat');
+    const c = card(w.view(id), 'db-bench-press');
+    w.actions.setAll(id, 'db-bench-press', [1, 2, 3], 'weightLbs', 25);
+    w.actions.setValue(id, 'db-bench-press', 3, 'weightLbs', 27.5);
+    w.actions.setAll(id, 'db-bench-press', [1, 2, 3], 'reps', 10);
+    assert.deepEqual(card(w.view(id), 'db-bench-press').rows.map((r) => [r.weightLbs, r.reps]), [[25, 10], [25, 10], [27.5, 10]]);
+    await w.actions.saveExercise(id, { exerciseId: 'db-bench-press', rows: card(w.view(id), 'db-bench-press').rows, suggestion: c.suggestion });
+    const after = card(w.view(id), 'db-bench-press');
     assert.deepEqual([after.mode, after.done, after.summaryText, after.setsDiffer], ['done', true, '25 lbs × 10, 10 · 27.5 lbs × 10', true]);
-    assert.deepEqual(setsOf(w, id, 'goblet-squat').map((s) => s.weightLbs), [25, 25, 27.5]);
-    assert.equal(w.actions.draft(id).rows['goblet-squat'], undefined, 'the typed values became events');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press').map((s) => s.weightLbs), [25, 25, 27.5]);
+    assert.equal(w.actions.draft(id).rows['db-bench-press'], undefined, 'the typed values became events');
   });
 
   test('the first Done of the day starts the workout, and the typed values move over', async () => {
     const w = await makeWorld();
-    w.actions.setAll(null, 'goblet-squat', [1, 2, 3], 'weightLbs', 25);
-    w.actions.setAll(null, 'db-bench-press', [1, 2, 3], 'weightLbs', 22.5);
+    w.actions.setAll(null, 'db-bench-press', [1, 2, 3], 'weightLbs', 25);
+    w.actions.setAll(null, 'one-arm-db-row', [1, 2, 3], 'weightLbs', 22.5);
     assert.deepEqual(w.state.sessions, {});
     const preview = dayView(w.state, { today: '2026-09-28', nowMs: w.clock.ms, draftFor: (sid) => w.actions.draft(sid) });
-    assert.deepEqual([preview.started, preview.cards[1].rows[0].weightLbs], [false, 22.5]);
+    assert.deepEqual([preview.started, preview.cards[3].rows[0].weightLbs], [false, 22.5]);
 
-    const c = preview.cards[0];
-    const id = await w.actions.saveExercise(null, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion });
+    const c = preview.cards[1];
+    const id = await w.actions.saveExercise(null, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion });
     assert.match(id, /^sess_/);
     assert.equal(w.state.sessions[id].templateCode, 'A');
-    assert.deepEqual(setsOf(w, id, 'goblet-squat').map((s) => s.weightLbs), [25, 25, 25]);
-    assert.equal(card(w.view(id), 'db-bench-press').rows[0].weightLbs, 22.5, 'the other exercise keeps what was typed');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press').map((s) => s.weightLbs), [25, 25, 25]);
+    assert.equal(card(w.view(id), 'one-arm-db-row').rows[0].weightLbs, 22.5, 'the other exercise keeps what was typed');
     assert.equal(w.events.events().filter((e) => e.type === 'session.started').length, 1);
     w.assertValid();
   });
 
   test('when session.started lands, the typed values are already the new session\'s (no redraw with empty boxes)', async () => {
     const w = await makeWorld();
-    w.actions.setAll(null, 'goblet-squat', [1, 2, 3], 'weightLbs', 25);
+    w.actions.setAll(null, 'db-bench-press', [1, 2, 3], 'weightLbs', 25);
     let seen = null;
     const off = w.events.subscribe(({ event }) => {
-      if (event?.type === 'session.started') seen = w.actions.draft(event.entityId).rows['goblet-squat']?.[1]?.weightLbs;
+      if (event?.type === 'session.started') seen = w.actions.draft(event.entityId).rows['db-bench-press']?.[1]?.weightLbs;
     });
     const preview = dayView(w.state, { today: '2026-09-28', nowMs: w.clock.ms, draftFor: (sid) => w.actions.draft(sid) });
-    const c = preview.cards[0];
-    await w.actions.saveExercise(null, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion });
+    const c = preview.cards[1];
+    await w.actions.saveExercise(null, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion });
     off();
     assert.equal(seen, 25);
   });
@@ -119,17 +119,17 @@ describe('Done on an exercise', () => {
   test('if the workout cannot start, what was typed stays on the preview', async () => {
     const w = await makeWorld();
     await w.actions.startSession();            // a workout is open, so a second start is refused
-    w.actions.setAll(null, 'goblet-squat', [1, 2, 3], 'weightLbs', 25);
-    const c = card(w.view(Object.keys(w.state.sessions)[0]), 'goblet-squat');
-    await assert.rejects(w.actions.saveExercise(PENDING, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion }), /already in progress/);
-    assert.equal(w.actions.draft(null).rows['goblet-squat'][1].weightLbs, 25);
+    w.actions.setAll(null, 'db-bench-press', [1, 2, 3], 'weightLbs', 25);
+    const c = card(w.view(Object.keys(w.state.sessions)[0]), 'db-bench-press');
+    await assert.rejects(w.actions.saveExercise(PENDING, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion }), /already in progress/);
+    assert.equal(w.actions.draft(null).rows['db-bench-press'][1].weightLbs, 25);
   });
 
   test('the second exercise goes into the same workout', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    await done(w, id, 'goblet-squat');
     await done(w, id, 'db-bench-press');
+    await done(w, id, 'one-arm-db-row');
     assert.equal(Object.keys(w.state.sessions).length, 1);
     assert.equal(w.view(id).exercisesDone, 2);
   });
@@ -137,34 +137,35 @@ describe('Done on an exercise', () => {
   test('a set whose box was cleared is left out; the others are logged', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    w.actions.setValue(id, 'goblet-squat', 2, 'reps', null);
-    assert.deepEqual(card(w.view(id), 'goblet-squat').rows.map((r) => r.canLog), [true, false, true]);
-    await done(w, id, 'goblet-squat');
-    assert.deepEqual(setsOf(w, id, 'goblet-squat').map((s) => s.setNumber), [1, 3]);
+    w.actions.setValue(id, 'db-bench-press', 2, 'reps', null);
+    assert.deepEqual(card(w.view(id), 'db-bench-press').rows.map((r) => r.canLog), [true, false, true]);
+    await done(w, id, 'db-bench-press');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press').map((s) => s.setNumber), [1, 3]);
   });
 
   test('nothing to log writes nothing and says so', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    for (const n of [1, 2, 3]) w.actions.setValue(id, 'goblet-squat', n, 'reps', null);
+    for (const n of [1, 2, 3]) w.actions.setValue(id, 'db-bench-press', n, 'reps', null);
     const before = w.events.eventCount();
-    await assert.rejects(done(w, id, 'goblet-squat'), /Enter the reps for at least one set/);
+    await assert.rejects(done(w, id, 'db-bench-press'), /Enter the reps for at least one set/);
     assert.equal(w.events.eventCount(), before);
   });
 
   test('a double tap logs each set once', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    const c = card(w.view(id), 'goblet-squat');
-    await w.actions.saveExercise(id, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion });
-    await w.actions.saveExercise(id, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion }); // the same rows again
-    assert.equal(setsOf(w, id, 'goblet-squat').length, 3);
+    const c = card(w.view(id), 'db-bench-press');
+    await w.actions.saveExercise(id, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion });
+    await w.actions.saveExercise(id, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion }); // the same rows again
+    assert.equal(setsOf(w, id, 'db-bench-press').length, 3);
     assert.equal(w.events.events().filter((e) => e.type === 'set.logged').length, 3);
   });
 
   test('values the exercise does not show are not written', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
+    await w.actions.swap(id, { slotNumber: 7, exerciseId: 'dead-bug' });
     const bug = card(w.view(id), 'dead-bug');
     await w.actions.saveExercise(id, { exerciseId: 'dead-bug', rows: bug.rows.map((r) => ({ ...r, weightLbs: 20, levelNumber: 3, distanceM: 40 })), suggestion: bug.suggestion });
     const first = setsOf(w, id, 'dead-bug')[0];
@@ -174,7 +175,7 @@ describe('Done on an exercise', () => {
   test('a hold logs completion only, one set per planned set', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    await w.actions.swap(id, { slotNumber: 5, exerciseId: 'side-plank' });
+    await w.actions.swap(id, { slotNumber: 7, exerciseId: 'side-plank' });
     await done(w, id, 'side-plank');
     const plank = setsOf(w, id, 'side-plank');
     assert.equal(plank.length, 2);
@@ -190,17 +191,17 @@ describe('Done on an exercise', () => {
     w.set('2026-11-06T11:00:00-08:00');
     const id = await w.actions.startSession();
     assert.equal(w.state.sessions[id].templateCode, 'C');
-    w.actions.setValue(id, 'farmer-carry', 3, 'distanceM', 30);
+    w.actions.setValue(id, 'farmer-carry', 2, 'distanceM', 30);
     await done(w, id, 'farmer-carry');
-    assert.deepEqual(setsOf(w, id, 'farmer-carry').map((s) => [s.weightLbs, s.distanceM, s.reps]), [[35, 40, undefined], [35, 40, undefined], [35, 30, undefined]]);
+    assert.deepEqual(setsOf(w, id, 'farmer-carry').map((s) => [s.weightLbs, s.distanceM, s.reps]), [[35, 40, undefined], [35, 30, undefined]]);
     w.assertValid();
   });
 
   test('an unknown workout takes no sets (a finished one does, spec 6.3 v1.15: see logging-edit-finished.test.mjs)', async () => {
     const w = await makeWorld();
     const id = await doWorkout(w);
-    const c = card(w.view(id), 'goblet-squat');
-    await assert.rejects(w.actions.saveExercise('sess_nope', { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion }), /does not exist/);
+    const c = card(w.view(id), 'db-bench-press');
+    await assert.rejects(w.actions.saveExercise('sess_nope', { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion }), /does not exist/);
   });
 });
 
@@ -208,67 +209,67 @@ describe('editing and undoing an exercise', () => {
   async function loggedSquat() {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    await done(w, id, 'goblet-squat');
+    await done(w, id, 'db-bench-press');
     return { w, id };
   }
 
   test('Edit reopens it; Save writes set.edited for only what changed', async () => {
     const { w, id } = await loggedSquat();
     const before = w.events.eventCount();
-    w.actions.beginEdit(id, 'goblet-squat');
-    const open = card(w.view(id), 'goblet-squat');
+    w.actions.beginEdit(id, 'db-bench-press');
+    const open = card(w.view(id), 'db-bench-press');
     assert.deepEqual([open.mode, open.rows.map((r) => r.status)], ['editing', ['editing', 'editing', 'editing']]);
-    w.actions.setValue(id, 'goblet-squat', 3, 'weightLbs', 22.5);
-    const c = card(w.view(id), 'goblet-squat');
+    w.actions.setValue(id, 'db-bench-press', 3, 'weightLbs', 22.5);
+    const c = card(w.view(id), 'db-bench-press');
     assert.deepEqual(c.rows.map((r) => r.dirty), [false, false, true]);
-    await w.actions.saveExercise(id, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion });
+    await w.actions.saveExercise(id, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion });
     const edits = w.events.events().slice(before);
     assert.deepEqual(edits.map((e) => [e.type, e.payload]), [['set.edited', { weightLbs: 22.5 }]]);
-    assert.deepEqual(setsOf(w, id, 'goblet-squat').map((s) => s.weightLbs), [20, 20, 22.5]);
-    assert.equal(card(w.view(id), 'goblet-squat').mode, 'done');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press').map((s) => s.weightLbs), [20, 20, 22.5]);
+    assert.equal(card(w.view(id), 'db-bench-press').mode, 'done');
     w.assertValid();
   });
 
   test('Save with nothing changed writes nothing; Cancel drops the typing', async () => {
     const { w, id } = await loggedSquat();
     const before = w.events.eventCount();
-    w.actions.beginEdit(id, 'goblet-squat');
-    await done(w, id, 'goblet-squat');
+    w.actions.beginEdit(id, 'db-bench-press');
+    await done(w, id, 'db-bench-press');
     assert.equal(w.events.eventCount(), before);
-    assert.equal(card(w.view(id), 'goblet-squat').mode, 'done');
-    w.actions.beginEdit(id, 'goblet-squat');
-    w.actions.setValue(id, 'goblet-squat', 1, 'reps', 99);
-    w.actions.cancelEdit(id, 'goblet-squat');
-    const after = card(w.view(id), 'goblet-squat');
+    assert.equal(card(w.view(id), 'db-bench-press').mode, 'done');
+    w.actions.beginEdit(id, 'db-bench-press');
+    w.actions.setValue(id, 'db-bench-press', 1, 'reps', 99);
+    w.actions.cancelEdit(id, 'db-bench-press');
+    const after = card(w.view(id), 'db-bench-press');
     assert.deepEqual([after.mode, after.rows[0].reps], ['done', 8]);
   });
 
   test('a set that was left out can be added when the exercise is reopened', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    w.actions.setValue(id, 'goblet-squat', 3, 'reps', null);
-    await done(w, id, 'goblet-squat');
-    assert.equal(setsOf(w, id, 'goblet-squat').length, 2);
-    w.actions.beginEdit(id, 'goblet-squat');
-    w.actions.setValue(id, 'goblet-squat', 3, 'reps', 7);
-    await done(w, id, 'goblet-squat');
-    assert.deepEqual(setsOf(w, id, 'goblet-squat').map((s) => [s.setNumber, s.reps]), [[1, 8], [2, 8], [3, 7]]);
+    w.actions.setValue(id, 'db-bench-press', 3, 'reps', null);
+    await done(w, id, 'db-bench-press');
+    assert.equal(setsOf(w, id, 'db-bench-press').length, 2);
+    w.actions.beginEdit(id, 'db-bench-press');
+    w.actions.setValue(id, 'db-bench-press', 3, 'reps', 7);
+    await done(w, id, 'db-bench-press');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press').map((s) => [s.setNumber, s.reps]), [[1, 8], [2, 8], [3, 7]]);
   });
 
   test('Undo deletes every set of the exercise; it can be logged again as new sets, and the log keeps the tombstones', async () => {
     const { w, id } = await loggedSquat();
-    await w.actions.undoExercise(id, 'goblet-squat');
-    assert.deepEqual(setsOf(w, id, 'goblet-squat'), []);
-    assert.equal(card(w.view(id), 'goblet-squat').mode, 'input');
+    await w.actions.undoExercise(id, 'db-bench-press');
+    assert.deepEqual(setsOf(w, id, 'db-bench-press'), []);
+    assert.equal(card(w.view(id), 'db-bench-press').mode, 'input');
     assert.equal(w.events.events().filter((e) => e.type === 'entity.deleted').length, 3);
-    await done(w, id, 'goblet-squat');
-    assert.equal(setsOf(w, id, 'goblet-squat').length, 3);
+    await done(w, id, 'db-bench-press');
+    assert.equal(setsOf(w, id, 'db-bench-press').length, 3);
     w.assertValid();
   });
 
   test('an undone workout cannot be finished', async () => {
     const { w, id } = await loggedSquat();
-    await w.actions.undoExercise(id, 'goblet-squat');
+    await w.actions.undoExercise(id, 'db-bench-press');
     await assert.rejects(w.actions.finish(id, {}), /Log at least one set/);
   });
 });
@@ -317,7 +318,7 @@ describe('swapping', () => {
   test('not an option for the slot, or after the exercise was logged: refused', async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    await assert.rejects(w.actions.swap(id, { slotNumber: 3, exerciseId: 'goblet-squat' }), /not an option/);
+    await assert.rejects(w.actions.swap(id, { slotNumber: 3, exerciseId: 'db-bench-press' }), /not an option/);
     await assert.rejects(w.actions.swap(id, { slotNumber: 9, exerciseId: 'hip-thrust' }), /No such slot/);
     await done(w, id, 'db-romanian-deadlift');
     await assert.rejects(w.actions.swap(id, { slotNumber: 3, exerciseId: 'hip-thrust' }), /Undo the sets/);
@@ -384,8 +385,8 @@ describe('draft safety', () => {
     const shim = shimOf(new Map());
     const a = await makeWorld({ storage, backend: shim });
     const id = await a.actions.startSession();
-    await done(a, id, 'goblet-squat');
-    a.actions.setAll(id, 'db-bench-press', [1, 2, 3], 'weightLbs', 22.5);
+    await done(a, id, 'db-bench-press');
+    a.actions.setAll(id, 'one-arm-db-row', [1, 2, 3], 'weightLbs', 22.5);
     a.actions.typeNotes(id, 'half typed');
     const before = a.view(id);
 
@@ -401,9 +402,9 @@ describe('draft safety', () => {
     const storage = createMemoryStorage({ persistent: true });
     const shim = shimOf(new Map());
     const a = await makeWorld({ storage, backend: shim });
-    a.actions.setAll(null, 'goblet-squat', [1, 2, 3], 'weightLbs', 25);
+    a.actions.setAll(null, 'db-bench-press', [1, 2, 3], 'weightLbs', 25);
     const b = await makeWorld({ storage, backend: shim });
-    assert.equal(b.actions.draft(null).rows['goblet-squat'][1].weightLbs, 25);
+    assert.equal(b.actions.draft(null).rows['db-bench-press'][1].weightLbs, 25);
     assert.equal(b.actions.draft(null).sessionId, PENDING);
   });
 
@@ -411,7 +412,7 @@ describe('draft safety', () => {
     const storage = createMemoryStorage({ persistent: true });
     const a = await makeWorld({ storage });
     const id = await doWorkout(a, { finish: false });
-    a.actions.setValue(id, 'goblet-squat', 1, 'weightLbs', 99);
+    a.actions.setValue(id, 'db-bench-press', 1, 'weightLbs', 99);
     const b = await makeWorld({ storage, start: '2026-09-28T12:00:00-07:00' });
     assert.equal(b.view(id).loggedSets, a.view(id).loggedSets);
     assert.ok(b.view(id).canFinish);
@@ -423,44 +424,44 @@ describe('progression through the screens', () => {
 
   test('three weeks on, the next Workout A shows the scheduled increase; logging it clears the highlight', async () => {
     const w = await makeWorld();
-    await doWorkout(w, { plan: { 'goblet-squat': { weightLbs: 25, reps: 12 } } });
+    await doWorkout(w, { plan: { 'db-bench-press': { weightLbs: 25, reps: 12 } } });
     w.set('2026-09-30T11:00:00-07:00');
     await doWorkout(w);
     w.set('2026-10-02T11:00:00-07:00');
     await doWorkout(w);
     w.set('2026-10-19T11:00:00-07:00');
     const id = await w.actions.startSession();
-    const squat = card(w.view(id), 'goblet-squat');
+    const squat = card(w.view(id), 'db-bench-press');
     assert.equal(w.state.sessions[id].templateCode, 'A');
-    assert.equal(squat.increaseText, '↑ +5 lbs from 25 · Scheduled');
-    assert.deepEqual(squat.rows.map((r) => r.weightLbs), [30, 30, 30]);
+    assert.equal(squat.increaseText, '↑ +2.5 lbs from 25 · Scheduled');
+    assert.deepEqual(squat.rows.map((r) => r.weightLbs), [27.5, 27.5, 27.5]);
     assert.equal(squat.lastText, 'Last (Mon, Sep 28): 25 × 12, 12, 12');
-    await doWorkout(w, { sessionId: id, plan: { 'goblet-squat': { reps: 10 } } });
+    await doWorkout(w, { sessionId: id, plan: { 'db-bench-press': { reps: 10 } } });
     w.assertValid();
-    assert.ok(sets(w).some((s) => s.weightLbs === 30 && s.suggestedWeightLbs === 30 && s.suggestionSource === 'scheduled'));
+    assert.ok(sets(w).some((s) => s.weightLbs === 27.5 && s.suggestedWeightLbs === 27.5 && s.suggestionSource === 'scheduled'));
     w.set('2026-10-21T11:00:00-07:00');
     await doWorkout(w);
     w.set('2026-10-23T11:00:00-07:00');
     await doWorkout(w);
     w.set('2026-10-26T11:00:00-07:00');
-    const next = homeCard(w, '2026-10-26', 'goblet-squat');
+    const next = homeCard(w, '2026-10-26', 'db-bench-press');
     assert.equal(next.increaseText, null);
-    assert.equal(next.suggestionText, 'Suggested: 30 lbs');
+    assert.equal(next.suggestionText, 'Suggested: 27.5 lbs');
   });
 
   test('logging the old weight when an increase was suggested keeps suggesting it', async () => {
     const w = await makeWorld();
-    await doWorkout(w, { plan: { 'goblet-squat': { weightLbs: 25, reps: 12 } } });
+    await doWorkout(w, { plan: { 'db-bench-press': { weightLbs: 25, reps: 12 } } });
     w.set('2026-09-30T11:00:00-07:00'); await doWorkout(w);
     w.set('2026-10-02T11:00:00-07:00'); await doWorkout(w);
     w.set('2026-10-19T11:00:00-07:00');
-    const id = await doWorkout(w, { plan: { 'goblet-squat': { weightLbs: 25 } } });
-    const first = setsOf(w, id, 'goblet-squat')[0];
-    assert.deepEqual([first.weightLbs, first.suggestedWeightLbs], [25, 30]);
+    const id = await doWorkout(w, { plan: { 'db-bench-press': { weightLbs: 25 } } });
+    const first = setsOf(w, id, 'db-bench-press')[0];
+    assert.deepEqual([first.weightLbs, first.suggestedWeightLbs], [25, 27.5]);
     w.set('2026-10-21T11:00:00-07:00'); await doWorkout(w);
     w.set('2026-10-23T11:00:00-07:00'); await doWorkout(w);
     w.set('2026-10-26T11:00:00-07:00');
-    assert.equal(homeCard(w, '2026-10-26', 'goblet-squat').increaseText, '↑ +5 lbs from 25 · Scheduled');
+    assert.equal(homeCard(w, '2026-10-26', 'db-bench-press').increaseText, '↑ +2.5 lbs from 25 · Scheduled');
   });
 });
 
@@ -468,12 +469,14 @@ describe('what is pre-filled with no history (v1.14)', () => {
   test('leg press starts at the first-loaded 50 lbs, hip thrust at 45, reverse lunge at 10; back extension stays at 0', async () => {
     const w = await makeWorld();
     const weight = (t, id) => planSession(w.state, { today: '2026-09-28', templateCode: t }).exercises.find((e) => e.exerciseId === id).weightLbs;
-    assert.deepEqual([weight('B', 'leg-press'), weight('B', 'hip-thrust'), weight('C', 'reverse-lunge'), weight('B', 'back-extension-45')], [50, 45, 10, 0]);
+    assert.deepEqual([weight('B', 'leg-press'), weight('B', 'hip-thrust'), weight('B', 'back-extension-45')], [50, 45, 0]);
+    await w.actions.swap(null, { slotNumber: 1, exerciseId: 'reverse-lunge', templateCode: 'B' });
+    assert.equal(weight('B', 'reverse-lunge'), 10);
   });
 
   test('what was logged last time wins, including a logged 0', async () => {
     const w = await makeWorld();
-    await doWorkout(w, { plan: { 'goblet-squat': { weightLbs: 20 } } });
+    await doWorkout(w, { plan: { 'db-bench-press': { weightLbs: 20 } } });
     w.set('2026-09-30T11:00:00-07:00');
     await doWorkout(w, { plan: { 'leg-press': { weightLbs: 60 }, 'hip-thrust': { weightLbs: 0 } } });
     w.set('2026-10-02T11:00:00-07:00');
@@ -507,9 +510,9 @@ describe('the Phase D done-when: a full Workout A is logged offline and syncs la
     const actions = createActions({ events: phone.events, drafts, now: () => phone.wall.now, newId: (ms) => ulid(ms) });
     const world = { actions, clock: { get ms() { return phone.wall.now; } }, view: (sid) => sessionView(phone.events.state, sid, actions.draft(sid), phone.wall.now), advance: (s) => { phone.wall.now += s * 1000; } };
 
-    const id = await doWorkout(world, { plan: { 'goblet-squat': { weightLbs: 25, reps: [12, 11, 10] } } });
+    const id = await doWorkout(world, { plan: { 'db-bench-press': { weightLbs: 25, reps: [12, 11, 10] } } });
     await phone.sync.sync().catch(() => {}); // still offline: nothing is lost
-    assert.equal(phone.events.pendingCount(), 1 + 16 + 1, 'session.started, sixteen sets, session.finished');
+    assert.equal(phone.events.pendingCount(), 1 + 17 + 1, 'session.started, seventeen sets, session.finished');
     assert.equal(desktop.events.eventCount(), 0);
 
     const batch = { deviceId: phone.deviceId, events: phone.events.pending() };
@@ -523,7 +526,7 @@ describe('the Phase D done-when: a full Workout A is logged offline and syncs la
     const onDesktop = desktop.events.state;
     assert.equal(onDesktop.sessions[id].templateCode, 'A');
     assert.ok(onDesktop.sessions[id].finishedAt);
-    assert.deepEqual(Object.values(onDesktop.sets).filter((s) => s.exerciseId === 'goblet-squat').map((s) => [s.weightLbs, s.reps]).sort(), [[25, 10], [25, 11], [25, 12]]);
+    assert.deepEqual(Object.values(onDesktop.sets).filter((s) => s.exerciseId === 'db-bench-press').map((s) => [s.weightLbs, s.reps]).sort(), [[25, 10], [25, 11], [25, 12]]);
     assert.equal(nextTemplate(onDesktop), 'B');
   });
 });

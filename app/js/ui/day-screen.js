@@ -14,7 +14,9 @@ import { dayView, dialNotches, editView, formatNumber } from '../logging/index.j
 import { EXERCISES, PLACEHOLDER_GIF } from '../seed/index.js';
 import { pacificDate } from '../time.js';
 import { createDial } from './dial.js';
-import { armedButton, fill, h } from './dom.js';
+import { armedButton, fill, h, isVideo } from './dom.js';
+
+const clips = new Map(); // video url -> promise of an address for the loaded file, so a redrawn card does not load it again
 
 const FIELD = {
   weightLbs: { caption: 'lbs', label: 'weight in pounds', format: (v) => formatNumber(v) },
@@ -47,7 +49,8 @@ export function mountDay(container, ctx, editId = null) {
 
   // ---- pieces of a card ----
   const thumb = (id, name) => {
-    const img = h('img', { src: EXERCISES[id]?.gifUrl || PLACEHOLDER_GIF, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', width: 56, height: 42 });
+    const picture = EXERCISES[id]?.gifUrl;
+    const img = h('img', { src: (!isVideo(picture) && picture) || PLACEHOLDER_GIF, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', width: 56, height: 42 });
     img.addEventListener('error', () => { img.src = PLACEHOLDER_GIF; }, { once: true });
     return h('div', { class: 'alt-thumb', 'aria-label': name }, img);
   };
@@ -82,12 +85,31 @@ export function mountDay(container, ctx, editId = null) {
     for (const panel of body.querySelectorAll('.alt-panel')) { fitAltPanel(panel); altResize?.observe(panel); }
   }
 
-  // The hero: the form GIF, then the cue, the partner line, hints, levels and the muscles (spec 0.B.2).
-  function hero(name, gifUrl, attribution) {
+  // A clip is a silent video that loops; a tap pauses or starts it. It is loaded whole and played from memory, so that the
+  // service worker keeps it for offline like an image: it cannot keep the part-responses a video element asks for by itself.
+  function clip(name, url) {
+    const video = h('video', { 'aria-label': `${name} demonstration`, loop: true, playsinline: true, onclick: () => (video.paused ? play() : video.pause()) });
+    video.muted = true; // the property, not only an attribute: a browser starts only a muted video by itself
+    const play = () => video.play()?.catch(() => {}); // refused (a phone saving power): the tap starts it
+    if (!clips.has(url)) clips.set(url, fetch(url).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(`${res.status}`)))).then((blob) => URL.createObjectURL(blob)));
+    clips.get(url).then((src) => { video.src = src; play(); }).catch(() => {
+      clips.delete(url);
+      video.replaceWith(h('img', { src: PLACEHOLDER_GIF, alt: `${name} demonstration`, width: 640, height: 400 }));
+    });
+    return video;
+  }
+
+  function still(name, gifUrl) {
     const img = h('img', { src: gifUrl || PLACEHOLDER_GIF, alt: `${name} demonstration`, loading: 'lazy', referrerpolicy: 'no-referrer', width: 640, height: 400 });
     img.addEventListener('error', () => { img.src = PLACEHOLDER_GIF; }, { once: true });
+    return img;
+  }
+
+  // The hero: the form GIF or clip, then the cue, the partner line, hints, levels and the muscles (spec 0.B.2).
+  function hero(name, gifUrl, attribution) {
+    const video = isVideo(gifUrl);
     return [
-      h('div', { class: 'gif-wrapper' }, img, h('div', { class: 'gif-label' }, h('span'), 'Live form reference')),
+      h('div', { class: video ? 'gif-wrapper video' : 'gif-wrapper' }, video ? clip(name, gifUrl) : still(name, gifUrl), h('div', { class: 'gif-label' }, h('span'), 'Live form reference')),
       attribution ? h('div', { class: 'gif-attribution' }, 'Art credit: ', h('a', { href: attribution.url, target: '_blank', rel: 'noopener noreferrer', text: attribution.label })) : null,
     ];
   }
@@ -267,14 +289,33 @@ export function mountDay(container, ctx, editId = null) {
       ? [...view.cards.map(buildRecoveryCard), trainInsteadCard()]
       : [...view.cards.map(buildCard), view.started && view.mode !== 'edit' ? buildFinishCard(view) : null];
     const track = h('div', { class: 'track', role: 'region', tabindex: '0', 'aria-label': 'Exercises. Swipe sideways for the next one.' }, slides);
-    // A swipe to another card returns the page to the top, so the new card starts at its title.
+    // Arrows for a mouse (app.css hides them on a touch screen, which swipes). aim is where the last click is heading, so
+    // quick clicks count from there and not from wherever the smooth scroll has got to.
+    const count = slides.filter(Boolean).length;
+    const cardIndex = () => Math.round(track.scrollLeft / (track.firstElementChild.offsetWidth + 10));
+    let aim = null;
+    const arrow = (by, side, text, label) => h('button', {
+      type: 'button', class: `track-arrow ${side}`, 'aria-label': label,
+      onclick() {
+        aim = Math.max(0, Math.min(count - 1, (aim ?? cardIndex()) + by));
+        mark(aim);
+        track.scrollTo({ left: aim * (track.firstElementChild.offsetWidth + 10), behavior: 'smooth' });
+      },
+    }, text);
+    const prev = arrow(-1, 'prev', '‹', 'Previous exercise');
+    const next = arrow(1, 'next', '›', 'Next exercise');
+    const mark = (index) => { prev.disabled = index <= 0; next.disabled = index >= count - 1; };
+    mark(Math.min(ui.slide, count - 1));
+    // A move to another card returns the page to the top, so the new card starts at its title.
     let settle = null;
     track.addEventListener('scroll', () => {
       clearTimeout(settle);
       settle = setTimeout(() => {
         const first = track.firstElementChild;
         if (!first) return;
-        const index = Math.round(track.scrollLeft / (first.offsetWidth + 10));
+        const index = cardIndex();
+        aim = null;
+        mark(index);
         if (index === ui.slide) return;
         ui.slide = index;
         const top = track.getBoundingClientRect().top;
@@ -289,7 +330,7 @@ export function mountDay(container, ctx, editId = null) {
         h('p', { class: 'muted small', text: `Finished workout. What you tick or change is added to it. Week ${view.programWeek} · ${view.phaseText}` })) : null,
       view.mode === 'workout' ? h('p', { class: 'phase-line muted small', text: `Week ${view.programWeek} · ${view.phaseText}` }) : null,
       view.mode === 'recovery' ? h('p', { class: 'phase-line muted small', text: `${view.label}. Guidance only: nothing to check off.` }) : null,
-      track);
+      prev, next, track);
     return track;
   }
 

@@ -144,7 +144,7 @@ describe('other event types', () => {
 
   test('invalid values fail', () => {
     assert.deepEqual(fields(validateEvent(ev('swap.set', { templateCode: 'D', slotNumber: 3, exerciseId: 'bird-dog' }), NOW)), ['payload.templateCode']);
-    assert.deepEqual(fields(validateEvent(ev('swap.set', { templateCode: 'A', slotNumber: 7, exerciseId: 'bird-dog' }), NOW)), ['payload.slotNumber']);
+    assert.deepEqual(fields(validateEvent(ev('swap.set', { templateCode: 'A', slotNumber: 13, exerciseId: 'bird-dog' }), NOW)), ['payload.slotNumber']);
     assert.deepEqual(fields(validateEvent(ev('deload.started', { programWeek: 11, source: 'whim' }), NOW)), ['payload.source']);
     assert.deepEqual(fields(validateEvent(ev('session.notes', { notes: 'x'.repeat(4001) }), NOW)), ['payload.notes']);
   });

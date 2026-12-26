@@ -261,6 +261,18 @@ a.btn.block { display: flex; }
   padding: 14px 14px 12px; position: relative; display: flex; flex-direction: column; gap: 6px;
 }
 .slide { flex: 0 0 calc(100% - 28px); scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; }
+/* Arrows to the previous and next card, only where there is a mouse: a touch screen swipes. They sit beside the 640px column,
+   or over its edges when the window is no wider than that. */
+.track-arrow { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .track-arrow {
+    display: flex; align-items: center; justify-content: center; position: fixed; top: 50%; z-index: 10; width: 40px; height: 64px; margin-top: -32px;
+    font: inherit; font-size: 1.8rem; line-height: 1; color: var(--text); background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-soft); cursor: pointer;
+  }
+  .track-arrow.prev { left: max(4px, calc(50% - 368px)); }
+  .track-arrow.next { right: max(4px, calc(50% - 368px)); }
+  .track-arrow:disabled { display: none; }
+}
 .ex.increased { border-color: var(--up-border); }
 .ex.done { border-color: var(--done-border); box-shadow: var(--done-shadow); }
 .done-flag {
@@ -285,6 +297,9 @@ a.btn.block { display: flex; }
 .form-section { margin-top: 8px; border-top: 1px solid var(--item-border); padding-top: 10px; }
 .gif-wrapper { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--thumb-bg); border: 1px solid var(--tag-border); display: flex; align-items: center; justify-content: center; }
 .gif-wrapper img { width: 100%; height: auto; max-height: 100%; object-fit: contain; display: block; }
+/* A video clip is filmed upright: a taller box, or it and its captions would be too small to read. */
+.gif-wrapper.video { aspect-ratio: auto; height: min(420px, 55vh); }
+.gif-wrapper video { width: 100%; height: 100%; object-fit: contain; display: block; cursor: pointer; }
 .gif-label {
   position: absolute; bottom: 8px; left: 10px; padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; color: #e5e7eb;
   background: rgb(15 23 42 / 0.82); border: 1px solid rgb(148 163 184 / 0.4); display: inline-flex; align-items: center; gap: 6px;

@@ -43,7 +43,7 @@ function parseReps(text) {
   const range = /(\d+)\s*[–-]\s*(\d+)/.exec(text);
   const perSide = /per (side|leg)/.test(text);
   if (/\d+ m$/.test(text)) return { distanceM: Number(/(\d+) m/.exec(text)[1]) };
-  if (/s hold/.test(text)) return { holdSeconds: { min: Number(range[1]), max: Number(range[2]) } };
+  if (/s hold/.test(text)) return { holdSeconds: range ? { min: Number(range[1]), max: Number(range[2]) } : Number(/\d+/.exec(text)[0]) };
   if (range) return { repMin: Number(range[1]), repMax: Number(range[2]), perSide };
   const single = /^(\d+) per/.exec(text);
   return { repMin: Number(single[1]), repMax: Number(single[1]), perSide };
@@ -121,6 +121,7 @@ describe('rules.js matches spec 4.3 (slots, sets, reps)', () => {
         } else {
           const want = parseReps(repsText);
           if (want.distanceM) assert.equal(r.targetDistanceM, want.distanceM, `${id} distance`);
+          else if (want.holdSeconds) assert.equal(r.holdSeconds, want.holdSeconds, `${id} hold`);
           else assert.deepEqual({ repMin: r.repMin, repMax: r.repMax, perSide: r.perSide }, want, `${id} reps`);
         }
       });
@@ -145,11 +146,11 @@ describe('program.js matches spec 4.5 and 4.5.2 (alternatives, v1.19)', () => {
 
   test('every slot row of the 4.5 table is the slot exercise and its alternatives, in order', () => {
     const rows = tableRows(table45).filter(([slot]) => /^[ABC]\d$/.test(slot));
-    assert.equal(rows.length, 17);
+    assert.equal(rows.length, 21);
     for (const [slot, exercise, alternatives] of rows) {
       const s = WORKOUTS[slot[0]].slots[Number(slot[1]) - 1];
       assert.equal(byName(exercise), s.exercise, `${slot} exercise`);
-      const list = alternatives.replace(/\([^)]*,[^)]*\)/g, '').split(',').map((x) => x.replace(/\(for sessions.*$/, '').trim());
+      const list = alternatives === '—' ? [] : alternatives.replace(/\([^)]*,[^)]*\)/g, '').split(',').map((x) => x.replace(/\(for sessions.*$/, '').trim());
       assert.deepEqual(list.map(byName), s.alternatives, `${slot} alternatives`);
     }
   });
@@ -170,6 +171,18 @@ describe('program.js matches spec 4.5 and 4.5.2 (alternatives, v1.19)', () => {
     const listed = rows.flatMap(([id, , , , alternativeFor]) => [...alternativeFor.matchAll(/\(([ABC])(\d)\)/g)].map((m) => `${id}@${m[1]}${m[2]}`));
     const offered = Object.entries(WORKOUTS).flatMap(([code, w]) => w.slots.flatMap((s) => s.alternatives.filter((a) => rows.some((r) => r[0] === a)).map((a) => `${a}@${code}${s.slot}`)));
     assert.deepEqual(offered.sort(), listed.sort());
+  });
+
+  test('every exercise added in v1.24 (4.5.5) is in the catalog with rules and its start, and is its slot\'s default', () => {
+    const rows = tableRows(section('#### 4.5.5 Exercises added in v1.24'));
+    assert.equal(rows.length, 4);
+    for (const [id, name, type, , defaultOf, start] of rows) {
+      assert.equal(EXERCISES[id]?.name, name, `${id} name`);
+      assert.equal(EXERCISES[id].type, type, `${id} type`);
+      assert.equal(RULES[id].startingWeightLbs, Number(/^\d+/.exec(start)[0]), `${id} start`);
+      const [, code, slotNumber] = /slot ([ABC])(\d)/.exec(defaultOf);
+      assert.equal(WORKOUTS[code].slots[Number(slotNumber) - 1].exercise, id, `${id} default`);
+    }
   });
 
   test('every exercise added in v1.19 (4.5.2) is in the catalog with rules, and a slot lists it as an alternative', () => {
@@ -203,7 +216,7 @@ describe('rules.js matches spec 5.3 and 5.6', () => {
     const byType = { barbell: amount(rowFor('Barbell')), machine: amount(rowFor('Machine')), cable: amount(rowFor('Machine')), carry: amount(rowFor('Carry')) };
     assert.match(rowFor('Machine'), /face pull \+5 lbs/);
     // The exceptions for exercises added in v1.19, named in the note under the table (4.5.2).
-    const exceptions = { 'cable-glute-kickback': 5, 'cable-reverse-fly': 5, 'single-arm-cable-row': 5, 'trap-bar-carry': 10, 'goblet-carry': 5, 'db-pullover': 5 };
+    const exceptions = { 'cable-glute-kickback': 5, 'cable-reverse-fly': 5, 'single-arm-cable-row': 5, 'trap-bar-carry': 10, 'goblet-carry': 5, 'db-pullover': 5, 'reverse-pec-deck': 5, 'ez-bar-curl': 5, 'face-away-cable-curl': 5 };
     const note = section('### 5.3 Load increments').toLowerCase();
     for (const id of Object.keys(exceptions)) assert.ok(note.includes(EXERCISES[id].name.toLowerCase().replace(/ \(.*/, '')), `5.3 note names ${id}`);
     for (const [id, r] of Object.entries(RULES)) {
@@ -227,7 +240,7 @@ describe('rules.js matches spec 5.3 and 5.6', () => {
 
   test('starting weights and first-loaded weights (5.6 table)', () => {
     const rows = tableRows(section('### 5.6 Starting weights'));
-    assert.equal(rows.length, 18);
+    assert.equal(rows.length, 26);
     for (const [name, start, first] of rows) {
       const r = RULES[idOf(name)];
       const wantStart = /trapBarWeightLbs/.test(start) ? null : Number(/^\d+/.exec(start)[0]);

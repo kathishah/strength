@@ -1,7 +1,7 @@
 // A barrel dial: a drum that shows one value. Drag it up and the value goes up a notch (or several, on a flick), drag it down and it
 // goes down; tap its upper half for one notch up and its lower half for one notch down. It snaps to a notch (CSS scroll snap), so a
 // set's weight is one flick or one tap away and no keyboard is needed. The neighbours tilt into view as it turns, like a barrel.
-// Keyboard: arrow keys. Screen readers get a spin button.
+// Keyboard: arrow keys. Mouse wheel: one notch of the wheel, one notch of the drum. Screen readers get a spin button.
 //
 //   const dial = createDial({ values: [20, 22.5, 25], format: String, label: 'Set 1 weight in pounds', onChange: (v) => ... });
 //   dial.el; dial.set(25) moves it without calling onChange; dial.value; dial.dispose() when the dial leaves the page.
@@ -9,6 +9,28 @@
 import { h } from './dom.js';
 
 export const ITEM_PX = 44; // one notch, and the height of the dial (keep in step with .dial and .dial-item in app.css)
+
+// Wheel events closer together than this are one continuous scroll (a trackpad, or a wheel spun fast).
+const WHEEL_GAP_MS = 40;
+
+// Turns wheel events into notches: returns -1, 0 or 1 for each. A wheel reports anything from 4 to 120 px for one click of
+// it, so the size cannot be trusted: an event on its own is one notch, and a continuous scroll moves one notch every ITEM_PX.
+export function createWheelStepper() {
+  let last = -Infinity;
+  let direction = 0;
+  let travel = 0;
+  return (delta, now) => {
+    const sign = Math.sign(delta);
+    if (sign === 0) return 0;
+    const fresh = sign !== direction || now - last > WHEEL_GAP_MS;
+    last = now;
+    direction = sign;
+    travel = fresh ? 0 : travel + Math.abs(delta);
+    if (!fresh && travel < ITEM_PX) return 0;
+    travel = 0; // never more than one notch an event: a big jump of the wheel does not skip values
+    return sign;
+  };
+}
 
 export function createDial({ values, format = String, label, onChange, className = '' }) {
   const n = values.length;
@@ -69,14 +91,16 @@ export function createDial({ values, format = String, label, onChange, className
     el.setAttribute('aria-valuetext', format(values[index]));
   }
 
-  // Moves to a notch. user: it came from the person (a tap or key), so onChange runs and the drum scrolls smoothly.
-  function choose(i, user) {
+  // Moves to a notch. user: it came from the person (a tap, key or wheel), so onChange runs. A tap or key turns the drum
+  // smoothly; the wheel moves it at once, so that a quick second click starts from where the first one ended.
+  function choose(i, user, smooth = user) {
     const next = clampIndex(i);
     const changed = next !== index;
     index = next;
     announce();
-    ownScrollUntil = performance.now() + (user ? 450 : 120);
-    scroller.scrollTo({ top: next * ITEM_PX, behavior: user ? 'smooth' : 'instant' });
+    ownScrollUntil = performance.now() + (smooth ? 450 : 120);
+    scroller.scrollTo({ top: next * ITEM_PX, behavior: smooth ? 'smooth' : 'instant' });
+    schedule();
     if (user && changed) onChange(values[next]);
   }
 
@@ -121,7 +145,15 @@ export function createDial({ values, format = String, label, onChange, className
     if (Math.abs(dy) > 4) drag.moved = true;
     scroller.scrollTop = drag.top - dy;
   });
-  scroller.addEventListener('wheel', () => { lastTouchAt = performance.now(); }, { passive: true });
+  const wheelStep = createWheelStepper();
+  scroller.addEventListener('wheel', (e) => {
+    // Sideways (a trackpad, a tilt wheel, Shift and the wheel) belongs to the cards, and Ctrl is zoom: leave those alone.
+    if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault(); // the browser's own scroll would pass over two or three values
+    lastTouchAt = performance.now();
+    const step = wheelStep(e.deltaMode ? e.deltaY * ITEM_PX : e.deltaY, e.timeStamp);
+    if (step) choose(index + step, true, false);
+  }, { passive: false });
   const release = () => {
     touching = false;
     lastTouchAt = performance.now();

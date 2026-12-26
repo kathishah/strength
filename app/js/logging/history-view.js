@@ -2,7 +2,7 @@
 // A session counts when it is finished; only working sets count (not ramp-up, not `completed: false`).
 
 import { exerciseForSlot, suggestExercise } from '../engine/index.js';
-import { RULES, WORKOUTS } from '../seed/index.js';
+import { RULES, WORKOUTS, plannedExerciseCount } from '../seed/index.js';
 import { addDays, daysBetween, parseInstant, weekdayOf } from '../time.js';
 import { ROTATION, listSessions } from './rotation.js';
 import { exerciseName, formatDay, formatDuration, setsText } from './text.js';
@@ -152,7 +152,7 @@ export function historyByDate(state, today) {
   const groups = [];
   for (const s of listSessions(state).filter((x) => x.finished).reverse()) {
     const c = counts.get(s.id) ?? { sets: 0, exercises: new Set() };
-    const total = WORKOUTS[s.templateCode].slots.length;
+    const total = plannedExerciseCount(s.templateCode, s.date, c.exercises);
     const label = dateGroupLabel(s.date, today);
     const row = {
       sessionId: s.id,

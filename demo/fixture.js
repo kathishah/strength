@@ -16,9 +16,9 @@
 // increase, or after its first session):
 //   - Every weighted exercise is first logged in week 1, so each is due for an increase 21 days later: A at -5, B at -3, C at -1.
 //     Each of those sessions logs the raised weight, so those points are marked as increases on the exercise history charts.
-//   - Face pull is left unticked in the A session at -5 (History by date shows it as missing). Its timer therefore still runs from -26,
+//   - Reverse pec deck is left unticked in the A session at -5 (History by date shows it as missing). Its timer therefore still runs from -26,
 //     and the increase it missed is due in today's workout: its card shows the increase note.
-//   - Slot 2 of workout B uses an alternative (machine high row) for the B session at -10, then goes back to the lat pulldown.
+//   - Slot 2 of workout B uses an alternative (lat pulldown) for the B session at -10, then goes back to the machine high row.
 
 import { createClock } from '../app/js/ids.js';
 import { createEventStore } from '../app/js/store/events.js';
@@ -32,8 +32,8 @@ export const FIXTURE_SEED = 0x5eed2026;
 const ROTATION = ['A', 'B', 'C'];
 // Days back from today for the 12 sessions, in order (A, B, C, A, ...). The last one is the day before.
 export const SESSION_OFFSETS = [-26, -24, -22, -19, -17, -15, -12, -10, -8, -5, -3, -1];
-export const UNTICKED = { sessionIndex: 9, exerciseId: 'face-pull' }; // the A session at -5
-export const ALTERNATIVE = { sessionIndex: 7, templateCode: 'B', slotNumber: 2, exerciseId: 'machine-high-row', defaultExerciseId: 'lat-pulldown' };
+export const UNTICKED = { sessionIndex: 9, exerciseId: 'reverse-pec-deck' }; // the A session at -5
+export const ALTERNATIVE = { sessionIndex: 7, templateCode: 'B', slotNumber: 2, exerciseId: 'lat-pulldown', defaultExerciseId: 'machine-high-row' };
 // A few session notes from the fictional lifter, by session index.
 const NOTES = { 2: 'Felt a bit tired, kept the weights where they were.', 6: 'Good session. Squats moved well.', 11: 'Everything felt smooth.' };
 

@@ -18,12 +18,13 @@ describe('seed basics', () => {
     for (const w of Object.values(WORKOUTS)) for (const s of w.slots) assert.equal('superset' in s, false, `slot ${s.slot}`);
   });
 
-  test('every slot has at least one alternative (and no upper limit, v1.22), none repeated or equal to the slot exercise (spec 4.5)', () => {
+  test('every slot but the lateral raises and the hammer curl has an alternative (no upper limit), none repeated or equal to the slot exercise (spec 4.5)', () => {
     for (const [code, w] of Object.entries(WORKOUTS)) {
       for (const s of w.slots) {
         const all = [s.exercise, ...s.alternatives];
         assert.equal(new Set(all).size, all.length, `${code}${s.slot} has a repeated exercise`);
-        assert.ok(s.alternatives.length >= 1, `${code}${s.slot} has ${s.alternatives.length} alternatives`);
+        const none = ['B5', 'C5', 'C6'].includes(`${code}${s.slot}`);
+        assert.equal(s.alternatives.length === 0, none, `${code}${s.slot} has ${s.alternatives.length} alternatives`);
       }
     }
   });
@@ -32,10 +33,14 @@ describe('seed basics', () => {
     const sources = JSON.parse(readFileSync(new URL('../scripts/image-sources.json', import.meta.url), 'utf8'));
     for (const [id, e] of Object.entries(EXERCISES)) {
       if (!e.gifUrl) { assert.equal(Object.hasOwn(sources, id), false, `${id} has a source but no image`); continue; }
-      assert.match(e.gifUrl, new RegExp(`^img/${id}\\.(gif|webp)$`), `${id} image path`);
+      assert.match(e.gifUrl, new RegExp(`^img/${id}\\.${e.clip === true ? 'mp4' : '(gif|webp)'}$`), `${id} image path`);
       if (e.original === true) { // original art (v1.22): no third-party source, no credit
         assert.equal(Object.hasOwn(sources, id), false, `${id} is original art but has a third-party source`);
         assert.deepEqual(e.attribution, { label: '', url: '' }, `${id} is original art and takes no credit`);
+        continue;
+      }
+      if (e.clip === true) { // cut from a video the owner supplied (v1.25): nothing to download
+        assert.equal(Object.hasOwn(sources, id), false, `${id} is a clip but has a source URL`);
         continue;
       }
       assert.match(sources[id] ?? '', /^https:\/\//, `${id} has no source URL`);
@@ -52,6 +57,25 @@ describe('seed basics', () => {
     assert.deepEqual(Object.entries(EXERCISES).filter(([, e]) => e.original).map(([id]) => id), added);
   });
 
+  test('the four curls of v1.24 have an image; the hammer curl\'s is a clip, the others have a credit (spec 4.5.6)', () => {
+    for (const id of ['db-preacher-curl', 'ez-bar-curl', 'face-away-cable-curl']) {
+      assert.equal(EXERCISES[id].gifUrl, `img/${id}.gif`, `${id} image`);
+    }
+    assert.equal(EXERCISES['cross-body-hammer-curl'].gifUrl, 'img/cross-body-hammer-curl.mp4');
+    for (const id of ['db-preacher-curl', 'ez-bar-curl', 'face-away-cable-curl']) {
+      assert.ok(EXERCISES[id].attribution.label && EXERCISES[id].attribution.url, `${id} credit`);
+    }
+    assert.deepEqual(Object.entries(EXERCISES).filter(([, e]) => e.clip).map(([id]) => id), ['cross-body-hammer-curl']);
+  });
+
+  test('no exercise can appear twice in one workout through a slot default and another slot\'s option', () => {
+    for (const [code, w] of Object.entries(WORKOUTS)) {
+      for (const s of w.slots) {
+        for (const other of w.slots.filter((o) => o !== s)) assert.equal(s.alternatives.includes(other.exercise), false, `${code}${s.slot} offers ${other.exercise}`);
+      }
+    }
+  });
+
   test('images of the exercises added in v1.19 are set, with a credit (spec 4.5.3)', () => {
     const added = ['hack-squat', 'leg-extension', 'seated-leg-curl', 'cable-glute-kickback', 'cable-chest-press', 'pec-deck-fly',
       'incline-machine-press', 'machine-high-row', 'one-arm-db-row', 'single-arm-cable-row', 'cable-reverse-fly',
@@ -66,7 +90,7 @@ describe('seed basics', () => {
 describe('seed integrity', () => {
   const ids = Object.keys(EXERCISES);
 
-  test('the catalog has 61 exercises (39 of v1.6 without TRX, the 16 added in v1.19 and the 6 of v1.22)', () => assert.equal(ids.length, 61));
+  test('the catalog has 65 exercises (39 of v1.6 without TRX, the 16 added in v1.19, the 6 of v1.22 and the 4 curls of v1.24)', () => assert.equal(ids.length, 65));
 
   test('every id the templates and routine mention exists in the catalog', () => {
     const referenced = [];
@@ -82,6 +106,15 @@ describe('seed integrity', () => {
     assert.deepEqual(Object.keys(WORKOUTS), ['A', 'B', 'C']);
     for (const w of Object.values(WORKOUTS)) {
       assert.deepEqual(w.slots.map((s) => s.slot), w.slots.map((_, i) => i + 1));
+    }
+  });
+
+  test('every slot can be swapped as far as the server is concerned', () => {
+    for (const [templateCode, w] of Object.entries(WORKOUTS)) {
+      for (const { slot } of w.slots) {
+        const swap = makeEvent(2, { type: 'swap.set', entityId: `swap_${templateCode}_${slot}`, payload: { templateCode, slotNumber: slot, exerciseId: 'plank' } });
+        assert.deepEqual(validateEvent(swap, NOW), [], `${templateCode}${slot}`);
+      }
     }
   });
 

@@ -7,8 +7,9 @@ import { addDays } from '../app/js/time.js';
 import { atLevel, carry, lift, makeLog } from '../test-support/engine-log.mjs';
 
 // policy(exercise) -> reps for every set. Returns the plans.
-function simulate(reps, { weeks = 26 } = {}) {
+function simulate(reps, { weeks = 26, swaps = [] } = {}) {
   const log = makeLog();
+  for (const s of swaps) log.swap(...s);
   const plans = [];
   let n = 0;
   for (let w = 0; w < weeks; w++) {
@@ -39,16 +40,16 @@ const strong = simulate((e) => e.repMax ?? 10); // always the top of the range
 const weak = simulate((e) => Math.max(0, (e.repMin ?? 10) - 3)); // always far below the bottom
 
 describe('a load rises only through the scheduled increase, whatever the reps', () => {
-  test('lat pulldown: 60 at the start, then +10 every 21 days from the first session', () => {
+  test('machine high row: 40 at the start, then +10 every 21 days from the first session', () => {
     for (const plans of [strong, weak]) {
-      const byDate = Object.fromEntries(series(plans, 'lat-pulldown').map((e) => [e.date, [e.weightLbs, e.source]]));
-      assert.deepEqual(byDate['2026-09-30'], [60, 'starting']);
-      assert.deepEqual(byDate['2026-10-14'], [60, 'hold']);
-      assert.deepEqual(byDate['2026-10-21'], [70, 'scheduled']); // 21 days after Sep 30
-      assert.deepEqual(byDate['2026-11-04'], [70, 'hold']);
-      assert.deepEqual(byDate['2026-11-11'], [80, 'scheduled']);
-      assert.deepEqual(byDate['2026-12-02'], [90, 'scheduled']);
-      assert.deepEqual(byDate['2027-01-13'], [110, 'scheduled']);
+      const byDate = Object.fromEntries(series(plans, 'machine-high-row').map((e) => [e.date, [e.weightLbs, e.source]]));
+      assert.deepEqual(byDate['2026-09-30'], [40, 'starting']);
+      assert.deepEqual(byDate['2026-10-14'], [40, 'hold']);
+      assert.deepEqual(byDate['2026-10-21'], [50, 'scheduled']); // 21 days after Sep 30
+      assert.deepEqual(byDate['2026-11-04'], [50, 'hold']);
+      assert.deepEqual(byDate['2026-11-11'], [60, 'scheduled']);
+      assert.deepEqual(byDate['2026-12-02'], [70, 'scheduled']);
+      assert.deepEqual(byDate['2027-01-13'], [90, 'scheduled']);
     }
   });
 
@@ -85,7 +86,8 @@ describe('a load rises only through the scheduled increase, whatever the reps', 
 
 describe('bodyweight-based exercises never change', () => {
   test('back extension, dead bug and pushup show the same value all 26 weeks', () => {
-    for (const plans of [strong, weak]) {
+    const swaps = [['A', 7, 'dead-bug'], ['A', 2, 'pushup']];
+    for (const plans of [simulate((e) => e.repMax ?? 10, { swaps }), simulate((e) => Math.max(0, (e.repMin ?? 10) - 3), { swaps })]) {
       assert.deepEqual([...new Set(series(plans, 'back-extension-45').map((e) => e.weightLbs))], [0]);
       assert.deepEqual([...new Set(series(plans, 'pushup').map((e) => e.level))], [1]);
       assert.deepEqual([...new Set(series(plans, 'dead-bug').map((e) => e.weightLbs))], [null]);

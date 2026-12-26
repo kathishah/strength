@@ -67,9 +67,9 @@ describe('the sample history', () => {
     assert.deepEqual(goblet.points.map((p) => p.top), [20, 20, 20, 25]);
     assert.deepEqual(goblet.points.map((p) => p.increase), [false, false, false, true]);
     assert.equal(goblet.stats.lastIncreaseText, 'Sat, Oct 17');
-    const pulldown = exerciseDetail(state, 'lat-pulldown', TODAY);
-    assert.deepEqual(pulldown.points.map((p) => p.top), [60, 60, 70], 'the alternative session in between has no pulldown');
-    assert.ok(pulldown.points[2].increase);
+    const row = exerciseDetail(state, 'machine-high-row', TODAY);
+    assert.deepEqual(row.points.map((p) => p.top), [40, 40, 50], 'the alternative session in between has no high row');
+    assert.ok(row.points[2].increase);
   });
 
   test('an increase is due in today\'s workout, and its card shows the increase note', () => {
@@ -78,11 +78,11 @@ describe('the sample history', () => {
     assert.equal(view.started, false, 'nothing logged today');
     assert.equal(view.exercisesDone, 0);
     const due = view.cards.filter((c) => c.increased);
-    assert.deepEqual(due.map((c) => c.exerciseId), ['face-pull']);
+    assert.deepEqual(due.map((c) => c.exerciseId), ['reverse-pec-deck']);
     assert.equal(due[0].suggestion.weightLbs, 25);
     assert.equal(due[0].suggestion.fromWeightLbs, 20);
     assert.match(due[0].increaseText, /\+5 lbs from 20/);
-    assert.equal(exerciseDetail(state, 'face-pull', TODAY).stats.due, true);
+    assert.equal(exerciseDetail(state, 'reverse-pec-deck', TODAY).stats.due, true);
     assert.equal(Object.values(state.sessions).some((s) => pacificDate(parseInstant(s.startedAt)) === TODAY), false);
   });
 
@@ -106,7 +106,7 @@ describe('the sample history', () => {
     assert.equal(missing.length, 1);
     assert.equal(missing[0].missing, 1);
     assert.equal(missing[0].templateCode, 'A');
-    assert.equal(missing[0].exercisesDone, 5);
+    assert.equal(missing[0].exercisesDone, 6);
     assert.equal(Object.values(state.sets).some((s) => s.sessionId === missing[0].sessionId && s.exerciseId === UNTICKED.exerciseId), false);
   });
 
@@ -165,7 +165,7 @@ describe('determinism', () => {
       assert.equal(historyByDate(s, day).flatMap((g) => g.rows).filter((r) => r.missing > 0).length, 1);
       const view = buildView(s, { templateCode: nextTemplate(s), date: day }, emptyDraft(null), Date.now());
       assert.equal(view.templateCode, 'A');
-      assert.deepEqual(view.cards.filter((c) => c.increased).map((c) => c.exerciseId), ['face-pull']);
+      assert.deepEqual(view.cards.filter((c) => c.increased).map((c) => c.exerciseId), ['reverse-pec-deck']);
       assert.ok(Object.keys(RULES).filter((id) => exerciseDetail(s, id, day).points.some((p) => p.increase)).length >= 2);
       for (const ev of events) assert.deepEqual(validateEvent(ev, Date.parse(`${day}T23:59:00-08:00`)), [], ev.type);
     });

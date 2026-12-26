@@ -87,7 +87,7 @@ describe('starting weights (5.6)', () => {
   test('a swapped-in alternative takes the slot rep range and set count; a carry swap takes the distance', () => {
     const s = sug(makeLog(), 'machine-row', '2026-12-14', { templateCode: 'A', slot: 4 });
     assert.deepEqual([s.repMin, s.repMax, s.sets], [10, 12, 3]);
-    const c = sug(makeLog(), 'suitcase-carry', '2026-12-14', { templateCode: 'C', slot: 5 });
+    const c = sug(makeLog(), 'suitcase-carry', '2026-12-14', { templateCode: 'C', slot: 7 });
     assert.deepEqual([c.targetDistanceM, c.repMin, c.weightLbs], [40, null, null]);
   });
 
@@ -207,7 +207,7 @@ describe('bodyweight-based exercises never change (5.4, v1.13)', () => {
   });
 
   test('holds and band pull-apart: sets, not a suggestion', () => {
-    const plank = sug(makeLog(), 'side-plank', '2026-12-14', { templateCode: 'A', slot: 5 });
+    const plank = sug(makeLog(), 'side-plank', '2026-12-14', { templateCode: 'A', slot: 7 });
     assert.deepEqual([plank.weightLbs, plank.level, plank.source, plank.targetReps, plank.holdSeconds, plank.sets], [null, null, null, null, { min: 15, max: 20 }, 2]);
     const band = sug(makeLog(), 'band-pull-apart', '2026-12-14', { templateCode: 'A', slot: 6 });
     assert.deepEqual([band.weightLbs, band.source, band.targetReps, band.repMin, band.repMax], [null, null, 12, 12, 15]);

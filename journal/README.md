@@ -20,3 +20,8 @@ A dated development log: what was found or decided, and why, as it happened. Ent
 - 2026-11-10, Options lists: [no limit on alternatives, three rows that scroll](2026-11-10-1251-options-no-limit-and-scroll.md) (decision and plan, written before the change), and its [result](2026-11-10-1253-options-no-limit-and-scroll-result.md).
 - 2026-11-11, Options list after a swap: [finding, spec and plan](2026-11-11-0947-options-list-revert.md) (written before the change: the list shows the original with Revert, not the exercise in use) and its [result](2026-11-11-0958-options-list-revert-result.md).
 - 2026-11-11, Options list follow-up: [the "Swapped from" note removed and the Revert button reversed](2026-11-11-1012-options-revert-note-removed-button-reversed.md) (decisions and plan, written before the change) and its [result](2026-11-11-1026-options-revert-note-removed-button-reversed-result.md).
+- 2026-12-26, program v1.24 (more arm and side-shoulder work, less leg volume): the [result](2026-12-26-1404-arms-shoulders-program.md).
+- 2026-12-26, images for the four v1.24 curls: the [result](2026-12-26-1445-curl-images.md).
+- 2026-12-26, using the app with a mouse: the [result](2026-12-26-1456-mouse-on-desktop.md).
+- 2026-12-26, hammer curl image from a video clip: the [result](2026-12-26-1526-hammer-curl-clip.md).
+- 2026-12-26, the hammer curl card plays the whole video: the [result](2026-12-26-1533-hammer-curl-video.md).
