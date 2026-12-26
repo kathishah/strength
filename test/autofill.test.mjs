@@ -15,15 +15,15 @@ const card = (view, id) => view.cards.find((c) => c.exerciseId === id);
 const weights = (c) => c.rows.map((r) => r.weightLbs);
 const levels = (c) => c.rows.map((r) => r.levelNumber);
 
-// Workout A last done on Sep 28 with `sets` on the goblet squat; Workout A now open on `date`.
+// Workout A last done on Sep 28 with `sets` on the dumbbell bench press; Workout A now open on `date`.
 function squatLog(sets, date = '2026-10-05') {
-  const log = makeLog().session('2026-09-28', 'A', [liftSets('goblet-squat', sets)]);
+  const log = makeLog().session('2026-09-28', 'A', [liftSets('db-bench-press', sets)]);
   log.session(date, 'A', [], { finished: false, id: 'sess_open' });
   return log;
 }
-const squat = (log, draft = emptyDraft('sess_open')) => card(sessionView(log.state(), 'sess_open', draft, NOW), 'goblet-squat');
+const squat = (log, draft = emptyDraft('sess_open')) => card(sessionView(log.state(), 'sess_open', draft, NOW), 'db-bench-press');
 // A draft with weights typed into sets: typed([1, 30], [2, 35]).
-const typed = (...changes) => changes.reduce((d, [n, value]) => setRowField(d, 'goblet-squat', n, 'weightLbs', value), emptyDraft('sess_open'));
+const typed = (...changes) => changes.reduce((d, [n, value]) => setRowField(d, 'db-bench-press', n, 'weightLbs', value), emptyDraft('sess_open'));
 
 describe('the pre-fill lists', () => {
   const sets = (...numbers) => numbers.map((setNumber, i) => ({ setNumber, weightLbs: 10 * (i + 1) }));
@@ -59,7 +59,7 @@ describe('the pre-fill lists', () => {
 describe('the examples of the draft spec', () => {
   test('A-1: last time 25 / 30 / 35, the dials open at 25 / 30 / 35, not 35 / 35 / 35', () => {
     const log = squatLog(RAMP);
-    const s = suggestExercise(log.state(), { exerciseId: 'goblet-squat', ...firstSlotFor('goblet-squat'), today: '2026-10-05' });
+    const s = suggestExercise(log.state(), { exerciseId: 'db-bench-press', ...firstSlotFor('db-bench-press'), today: '2026-10-05' });
     assert.deepEqual([s.weightLbs, s.setWeightsLbs, s.source, s.increased], [35, [25, 30, 35], 'hold', false]);
     const c = squat(log);
     assert.deepEqual(weights(c), [25, 30, 35]);
@@ -118,38 +118,38 @@ describe('the examples of the draft spec', () => {
     assert.deepEqual(levels(moved), [2, 4, 4]);
   });
 
-  test('A-8: an increase that is due applies to every set (25 / 30 / 35 becomes 30 / 35 / 40)', () => {
+  test('A-8: an increase that is due applies to every set (25 / 30 / 35 becomes 27.5 / 32.5 / 37.5)', () => {
     const log = squatLog(RAMP, '2026-10-26'); // 28 days after the first session
-    const s = suggestExercise(log.state(), { exerciseId: 'goblet-squat', ...firstSlotFor('goblet-squat'), today: '2026-10-26' });
-    assert.deepEqual([s.weightLbs, s.setWeightsLbs, s.source, s.fromWeightLbs, s.increased], [40, [30, 35, 40], 'scheduled', 35, true]);
+    const s = suggestExercise(log.state(), { exerciseId: 'db-bench-press', ...firstSlotFor('db-bench-press'), today: '2026-10-26' });
+    assert.deepEqual([s.weightLbs, s.setWeightsLbs, s.source, s.fromWeightLbs, s.increased], [37.5, [27.5, 32.5, 37.5], 'scheduled', 35, true]);
     const c = squat(log);
-    assert.deepEqual(weights(c), [30, 35, 40]);
-    assert.deepEqual(c.rows.map((r) => r.suggestedWeightLbs), [30, 35, 40]);
-    assert.equal(c.increaseText, '↑ +5 lbs on each set · Scheduled');
-    assert.equal(c.suggestionText, 'Suggested: 30 / 35 / 40 lbs');
+    assert.deepEqual(weights(c), [27.5, 32.5, 37.5]);
+    assert.deepEqual(c.rows.map((r) => r.suggestedWeightLbs), [27.5, 32.5, 37.5]);
+    assert.equal(c.increaseText, '↑ +2.5 lbs on each set · Scheduled');
+    assert.equal(c.suggestionText, 'Suggested: 27.5 / 32.5 / 37.5 lbs');
   });
 
   test('A-8 (flat weights): the increase text is unchanged', () => {
     const c = squat(squatLog([[25, 10], [25, 10], [25, 10]], '2026-10-26'));
-    assert.deepEqual(weights(c), [30, 30, 30]);
-    assert.equal(c.increaseText, '↑ +5 lbs from 25 · Scheduled');
+    assert.deepEqual(weights(c), [27.5, 27.5, 27.5]);
+    assert.equal(c.increaseText, '↑ +2.5 lbs from 25 · Scheduled');
   });
 
   test('A-8 (the summary): the callout lists every set\'s weight', () => {
     const log = makeLog()
-      .session('2026-09-28', 'A', [liftSets('goblet-squat', RAMP)])
-      .session('2026-10-12', 'A', [liftSets('goblet-squat', RAMP)]);
+      .session('2026-09-28', 'A', [liftSets('db-bench-press', RAMP)])
+      .session('2026-10-12', 'A', [liftSets('db-bench-press', RAMP)]);
     const next = summaryView(log.state(), 'sess_2026-10-12_A').callouts.map((c) => c.text);
-    assert.deepEqual(next, ['Goblet Squat: 30 / 35 / 40 lbs next time (+5 each set), scheduled']);
-    const flat = makeLog().session('2026-09-28', 'A', [lift('goblet-squat', 25, [10, 10, 10])]).session('2026-10-12', 'A', [lift('goblet-squat', 25, [10, 10, 10])]);
-    assert.deepEqual(summaryView(flat.state(), 'sess_2026-10-12_A').callouts.map((c) => c.text), ['Goblet Squat: 30 lbs next time (+5), scheduled']);
+    assert.deepEqual(next, ['Dumbbell Bench Press: 27.5 / 32.5 / 37.5 lbs next time (+2.5 each set), scheduled']);
+    const flat = makeLog().session('2026-09-28', 'A', [lift('db-bench-press', 25, [10, 10, 10])]).session('2026-10-12', 'A', [lift('db-bench-press', 25, [10, 10, 10])]);
+    assert.deepEqual(summaryView(flat.state(), 'sess_2026-10-12_A').callouts.map((c) => c.text), ['Dumbbell Bench Press: 27.5 lbs next time (+2.5), scheduled']);
   });
 
   test('exercises that take no weight or level keep no per-set lists', () => {
-    const log = makeLog().session('2026-09-28', 'A', [lift('dead-bug', 0, [8, 8])]);
+    const log = makeLog().swap('A', 7, 'dead-bug').session('2026-09-28', 'A', [lift('dead-bug', 0, [8, 8])]);
     const s = suggestExercise(log.state(), { exerciseId: 'dead-bug', ...firstSlotFor('dead-bug'), today: '2026-10-05' });
     assert.deepEqual([s.setWeightsLbs, s.setLevels], [null, null]);
-    const start = suggestExercise(makeLog().state(), { exerciseId: 'goblet-squat', ...firstSlotFor('goblet-squat'), today: '2026-10-05' });
+    const start = suggestExercise(makeLog().state(), { exerciseId: 'db-bench-press', ...firstSlotFor('db-bench-press'), today: '2026-10-05' });
     assert.deepEqual([start.weightLbs, start.setWeightsLbs], [20, null], 'no history: the starting weight on every set');
   });
 });
@@ -157,17 +157,17 @@ describe('the examples of the draft spec', () => {
 describe('A-9: what is logged, not what was suggested, drives the next pre-fill; each set records its own suggestion (A6)', () => {
   test('through the real actions, over seven workouts in two weeks', async () => {
     const w = await makeWorld();
-    const squatOf = (id) => card(w.view(id), 'goblet-squat');
+    const squatOf = (id) => card(w.view(id), 'db-bench-press');
     const logSquat = (id) => {
       const c = squatOf(id);
-      return w.actions.saveExercise(id, { exerciseId: 'goblet-squat', rows: c.rows, suggestion: c.suggestion });
+      return w.actions.saveExercise(id, { exerciseId: 'db-bench-press', rows: c.rows, suggestion: c.suggestion });
     };
-    const setsOf = (id) => Object.values(w.state.sets).filter((s) => s.sessionId === id && s.exerciseId === 'goblet-squat').sort((a, b) => a.setNumber - b.setNumber);
+    const setsOf = (id) => Object.values(w.state.sets).filter((s) => s.sessionId === id && s.exerciseId === 'db-bench-press').sort((a, b) => a.setNumber - b.setNumber);
 
     // Workout A, first time: no history, the starting weight on every dial; the ramp is typed in.
     const a1 = await w.actions.startSession();
     assert.deepEqual(weights(squatOf(a1)), [20, 20, 20]);
-    [25, 30, 35].forEach((lbs, i) => w.actions.setValue(a1, 'goblet-squat', i + 1, 'weightLbs', lbs));
+    [25, 30, 35].forEach((lbs, i) => w.actions.setValue(a1, 'db-bench-press', i + 1, 'weightLbs', lbs));
     await logSquat(a1);
     assert.deepEqual(setsOf(a1).map((s) => [s.weightLbs, s.suggestedWeightLbs]), [[25, 20], [30, 20], [35, 20]]);
     await w.actions.finish(a1, {});
@@ -177,7 +177,7 @@ describe('A-9: what is logged, not what was suggested, drives the next pre-fill;
     w.advance(2 * 86400);
     const a2 = await w.actions.startSession();
     assert.deepEqual(weights(squatOf(a2)), [25, 30, 35]);
-    w.actions.setValue(a2, 'goblet-squat', 2, 'weightLbs', 32.5);
+    w.actions.setValue(a2, 'db-bench-press', 2, 'weightLbs', 32.5);
     assert.deepEqual(weights(squatOf(a2)), [25, 32.5, 35]);
     await logSquat(a2);
     assert.deepEqual(setsOf(a2).map((s) => [s.weightLbs, s.suggestedWeightLbs, s.suggestionSource]), [[25, 25, 'hold'], [32.5, 30, 'hold'], [35, 35, 'hold']]);

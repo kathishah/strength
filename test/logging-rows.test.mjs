@@ -29,10 +29,10 @@ describe('which boxes an exercise shows', () => {
 
 describe('a fresh exercise', () => {
   test('one todo row per set of the slot, weight and reps pre-filled with the recommendation, ready to log', () => {
-    const s = gobletFresh(); // week 1: the full 3 sets
+    const s = gobletFresh(); // week 1: the full 2 sets
     const rows = buildRows({ suggestion: s, planned: s.sets });
-    assert.equal(rows.length, 3);
-    assert.deepEqual(rows.map((r) => [r.setNumber, r.status, r.weightLbs, r.reps, r.canLog]), [[1, 'todo', 20, 8, true], [2, 'todo', 20, 8, true], [3, 'todo', 20, 8, true]]);
+    assert.equal(rows.length, 2);
+    assert.deepEqual(rows.map((r) => [r.setNumber, r.status, r.weightLbs, r.reps, r.canLog]), [[1, 'todo', 20, 8, true], [2, 'todo', 20, 8, true]]);
     assert.ok(rows.every((r) => !r.weightChanged));
   });
 

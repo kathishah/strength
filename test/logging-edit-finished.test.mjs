@@ -14,14 +14,14 @@ const setsOf = (w, sessionId, exerciseId) => sets(w).filter((s) => s.sessionId =
 const cardOf = (view, id) => view.cards.find((c) => c.exerciseId === id);
 const edit = (w, id) => editView(w.state, { sessionId: id, nowMs: w.clock.ms, draftFor: (sid) => w.actions.draft(sid) });
 
-// Workout A on Monday, then Workout B on Wednesday finished with the pushups not ticked (what happened on 2026-09-30).
-async function bWithoutPushups() {
+// Workout A on Monday, then Workout B on Wednesday finished with its curls not ticked.
+async function bWithoutCurls() {
   const w = await makeWorld();
   await doWorkout(w);
   w.set('2026-09-30T11:00:00-07:00');
   const id = await w.actions.startSession();
   for (const c of w.view(id).cards) {
-    if (c.exerciseId === 'pushup') continue;
+    if (c.exerciseId === 'ez-bar-curl') continue;
     w.advance(120);
     await w.actions.saveExercise(id, { exerciseId: c.exerciseId, rows: c.rows, suggestion: c.suggestion });
   }
@@ -31,28 +31,28 @@ async function bWithoutPushups() {
 }
 
 describe('ticking, editing and undoing in a finished workout', () => {
-  test('the forgotten pushups can be ticked: sets go into the finished session, nothing else about it changes', async () => {
-    const { w, id } = await bWithoutPushups();
+  test('the forgotten curls can be ticked: sets go into the finished session, nothing else about it changes', async () => {
+    const { w, id } = await bWithoutCurls();
     const before = { ...w.state.sessions[id] };
     assert.equal(nextTemplate(w.state), 'C');
     const v = edit(w, id);
-    assert.equal(cardOf(v, 'pushup').mode, 'input');
-    assert.equal(v.exercisesDone, 5);
+    assert.equal(cardOf(v, 'ez-bar-curl').mode, 'input');
+    assert.equal(v.exercisesDone, 6);
     w.advance(3600);
-    const c = cardOf(v, 'pushup');
-    await w.actions.saveExercise(id, { exerciseId: 'pushup', rows: c.rows, suggestion: c.suggestion });
-    const logged = setsOf(w, id, 'pushup');
+    const c = cardOf(v, 'ez-bar-curl');
+    await w.actions.saveExercise(id, { exerciseId: 'ez-bar-curl', rows: c.rows, suggestion: c.suggestion });
+    const logged = setsOf(w, id, 'ez-bar-curl');
     assert.equal(logged.length, 3);
-    assert.ok(logged.every((s) => s.sessionId === id && s.completed === true && s.levelNumber === 1));
+    assert.ok(logged.every((s) => s.sessionId === id && s.completed === true && s.weightLbs === 30));
     assert.deepEqual(w.state.sessions[id], before, 'date, start and finish times and notes are as they were');
     assert.equal(nextTemplate(w.state), 'C', 'rotation does not move');
-    assert.equal(edit(w, id).exercisesDone, 6);
-    assert.equal(cardOf(edit(w, id), 'pushup').mode, 'done');
+    assert.equal(edit(w, id).exercisesDone, 7);
+    assert.equal(cardOf(edit(w, id), 'ez-bar-curl').mode, 'done');
     w.assertValid();
   });
 
   test('Edit changes a logged set (set.edited) and Undo removes the exercise\'s sets, then it can be ticked again', async () => {
-    const { w, id } = await bWithoutPushups();
+    const { w, id } = await bWithoutCurls();
     const before = setsOf(w, id, 'leg-press').map((s) => s.id);
     w.actions.beginEdit(id, 'leg-press');
     w.actions.setValue(id, 'leg-press', 2, 'weightLbs', 60);
@@ -69,30 +69,30 @@ describe('ticking, editing and undoing in a finished workout', () => {
     const again = cardOf(edit(w, id), 'leg-press');
     assert.equal(again.mode, 'input');
     await w.actions.saveExercise(id, { exerciseId: 'leg-press', rows: again.rows, suggestion: again.suggestion });
-    assert.equal(setsOf(w, id, 'leg-press').length, 3);
+    assert.equal(setsOf(w, id, 'leg-press').length, 2);
     w.assertValid();
   });
 
   test('swap, notes, finish and discard are still refused on a finished workout; an unknown one is refused by all', async () => {
-    const { w, id } = await bWithoutPushups();
-    await assert.rejects(w.actions.swap(id, { slotNumber: 5, exerciseId: 'machine-chest-press' }), /finished/);
+    const { w, id } = await bWithoutCurls();
+    await assert.rejects(w.actions.swap(id, { slotNumber: 6, exerciseId: 'db-preacher-curl' }), /finished/);
     await assert.rejects(w.actions.saveNotes(id, 'more'), /finished/);
     await assert.rejects(w.actions.finish(id, {}), /finished/);
     await assert.rejects(w.actions.discard(id), /finished/);
-    const c = cardOf(edit(w, id), 'pushup');
-    await assert.rejects(w.actions.saveExercise('sess_nope', { exerciseId: 'pushup', rows: c.rows, suggestion: c.suggestion }), /does not exist/);
-    await assert.rejects(w.actions.undoExercise('sess_nope', 'pushup'), /does not exist/);
+    const c = cardOf(edit(w, id), 'ez-bar-curl');
+    await assert.rejects(w.actions.saveExercise('sess_nope', { exerciseId: 'ez-bar-curl', rows: c.rows, suggestion: c.suggestion }), /does not exist/);
+    await assert.rejects(w.actions.undoExercise('sess_nope', 'ez-bar-curl'), /does not exist/);
   });
 
   test('what was ticked afterwards counts for the next suggestions', async () => {
-    const { w, id } = await bWithoutPushups();
-    const at = (today) => planSession(w.state, { today, templateCode: 'B' }).exercises.find((e) => e.defaultExerciseId === 'pushup');
-    assert.equal(at('2026-10-07').fromLevel, null, 'no pushups logged yet');
-    const c = cardOf(edit(w, id), 'pushup');
-    w.actions.setAll(id, 'pushup', [1, 2, 3], 'levelNumber', 2);
-    await w.actions.saveExercise(id, { exerciseId: 'pushup', rows: cardOf(edit(w, id), 'pushup').rows, suggestion: c.suggestion });
+    const { w, id } = await bWithoutCurls();
+    const at = (today) => planSession(w.state, { today, templateCode: 'B' }).exercises.find((e) => e.defaultExerciseId === 'ez-bar-curl');
+    assert.equal(at('2026-10-07').fromWeightLbs, null, 'no curls logged yet');
+    const c = cardOf(edit(w, id), 'ez-bar-curl');
+    w.actions.setAll(id, 'ez-bar-curl', [1, 2, 3], 'weightLbs', 35);
+    await w.actions.saveExercise(id, { exerciseId: 'ez-bar-curl', rows: cardOf(edit(w, id), 'ez-bar-curl').rows, suggestion: c.suggestion });
     const next = at('2026-10-07');
-    assert.deepEqual([next.fromLevel, next.level, next.last.date], [2, 2, '2026-09-30']);
+    assert.deepEqual([next.fromWeightLbs, next.weightLbs, next.last.date], [35, 35, '2026-09-30']);
     w.assertValid();
   });
 });

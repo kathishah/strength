@@ -77,7 +77,8 @@ export const RULES = {
   'landmine-press': ex('barbell', { loadIncrementLbs: BB }),
   'suitcase-carry': ex('carry', { loadIncrementLbs: 5 }),
   'machine-chest-press': ex('machine', { loadIncrementLbs: MC }),
-  'reverse-pec-deck': ex('machine', { loadIncrementLbs: MC }),
+  // Default of A6 since v1.24: its own range and start, and +5 like the face pull.
+  'reverse-pec-deck': ex('machine', { ...reps(12, 15), loadIncrementLbs: 5, startingWeightLbs: 20 }),
   'band-pull-apart': ex('mobility', { progression: 'none' }),
   'machine-back-extension': ex('machine', { loadIncrementLbs: MC }),
   'bird-dog-weighted-hold': ex('bodyweight_loadable', { progression: 'hold' }),
@@ -92,12 +93,12 @@ export const RULES = {
   'cable-chest-press': ex('cable', { loadIncrementLbs: MC, startingWeightLbs: 15 }),
   'pec-deck-fly': ex('machine', { loadIncrementLbs: MC, startingWeightLbs: 40 }),
   'incline-machine-press': ex('machine', { loadIncrementLbs: MC, startingWeightLbs: 40 }),
-  'machine-high-row': ex('machine', { loadIncrementLbs: MC, startingWeightLbs: 40 }),
-  'one-arm-db-row': ex('dumbbell', { loadIncrementLbs: DB, startingWeightLbs: 20 }),
+  'machine-high-row': ex('machine', { ...reps(10, 12), loadIncrementLbs: MC, startingWeightLbs: 40 }),
+  'one-arm-db-row': ex('dumbbell', { ...reps(10, 12), loadIncrementLbs: DB, startingWeightLbs: 20 }),
   'single-arm-cable-row': ex('cable', { loadIncrementLbs: 5, startingWeightLbs: 20 }),
   'cable-reverse-fly': ex('cable', { loadIncrementLbs: 5, startingWeightLbs: 10 }),
   'chest-supported-rear-delt-raise': ex('dumbbell', { loadIncrementLbs: DB, startingWeightLbs: 5 }),
-  'db-lateral-raise': ex('dumbbell', { loadIncrementLbs: DB, startingWeightLbs: 5 }),
+  'db-lateral-raise': ex('dumbbell', { ...reps(12, 15), loadIncrementLbs: DB, startingWeightLbs: 5 }),
   // A hold with a time logged for each set (4.5, v1.22): starts at 45 s, then follows last time. Side plank (recovery item 4.6) is also an alternative to the dead bug.
   plank: ex('hold', { progression: 'timed', holdSeconds: 45 }),
   'side-plank': ex('hold', { progression: 'hold', holdSeconds: { min: 15, max: 20 } }),
@@ -112,6 +113,12 @@ export const RULES = {
   'seated-arnold-press': ex('dumbbell', { loadIncrementLbs: DB, startingWeightLbs: 15 }),
   'half-kneeling-one-arm-db-press': ex('dumbbell', { perSide: true, loadIncrementLbs: DB, startingWeightLbs: 10 }),
   'incline-bench-db-y-raise': ex('dumbbell', { loadIncrementLbs: DB, startingWeightLbs: 5 }),
+
+  // ---- Added in spec v1.24 (4.5.5): curls. The EZ bar is one total load, bar included, in +5 steps ----
+  'db-preacher-curl': ex('dumbbell', { ...reps(8, 12), loadIncrementLbs: DB, startingWeightLbs: 10 }),
+  'ez-bar-curl': ex('barbell', { ...reps(6, 8), loadIncrementLbs: 5, startingWeightLbs: 30 }),
+  'face-away-cable-curl': ex('cable', { ...reps(10, 12, true), loadIncrementLbs: 5, startingWeightLbs: 10 }),
+  'cross-body-hammer-curl': ex('dumbbell', { ...reps(8, 10, true), loadIncrementLbs: DB, startingWeightLbs: 15 }),
 };
 
 // Catalog ids with no rules: recovery-routine items (spec 4.6), guidance only, never progressed and never
@@ -122,9 +129,9 @@ export const GUIDANCE_ONLY = [
 
 // Working sets per template slot in Phase 2 (spec 4.3), by slot number 1..n. A swapped-in exercise keeps the slot's count.
 export const SLOT_SETS = {
-  A: [3, 3, 3, 3, 2, 2],
-  B: [3, 3, 3, 3, 3, 2],
-  C: [3, 3, 2, 3, 3],
+  A: [2, 3, 2, 3, 3, 2, 2],
+  B: [2, 3, 2, 3, 3, 3, 2],
+  C: [2, 3, 3, 3, 2, 2, 2],
 };
 
 // Pushup ladder (spec 5.4): rep range per level. Level 0 is a regression only.

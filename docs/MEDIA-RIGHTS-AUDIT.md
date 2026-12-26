@@ -12,16 +12,18 @@ Per-file record: every file in `demo/media/` (18 exercises): creator is the repo
 
 ## Inventory
 
-`scripts/image-sources.json` lists 51 third-party image URLs across five source domains:
+`scripts/image-sources.json` lists 54 third-party image URLs across five source domains:
 
 | Source | Count | Finding | Default disposition |
 |---|---:|---|---|
-| StrengthLog | 40 | Its published app terms say content is owned or licensed by StrengthLog, grant personal-use access, and restrict reproduction or integration into other software without prior written authorization. The terms are app-specific, so they do not establish the license for each website GIF; no redistribution license for these GIFs was found. | Not cleared; written permission or replacement required. |
+| StrengthLog | 43 | Its published app terms say content is owned or licensed by StrengthLog, grant personal-use access, and restrict reproduction or integration into other software without prior written authorization. The terms are app-specific, so they do not establish the license for each website GIF; no redistribution license for these GIFs was found. | Not cleared; written permission or replacement required. |
 | Spotebi | 6 | No public redistribution license for the listed exercise illustrations was located in the pages checked. | Not cleared; written permission or replacement required. |
 | FitnessProgramer | 2 | No public redistribution license for the listed exercise GIFs was located in the pages checked. | Not cleared; written permission or replacement required. |
 | LoadMuscle | 2 | No public redistribution license for the listed animated WebP files was located in the pages checked. | Not cleared; written permission or replacement required. |
 | JEFIT | 1 | Its terms say copyrighted material may not be used beyond fair use without the copyright owner's permission. No license for the listed GIF was found. | Not cleared; permission or replacement required. |
-| **Total** | **51** | No source group had a clear, documented grant for redistribution in this project. A public URL or visible credit is not treated as permission. | **Do not include in the public demo or default self-host package.** |
+| **Total** | **54** | No source group had a clear, documented grant for redistribution in this project. A public URL or visible credit is not treated as permission. | **Do not include in the public demo or default self-host package.** |
+
+**A video.** The app's cross-body hammer curl clip (not in the inventory above: it has no URL) is the whole of a video the repository owner supplied, made by someone else, re-encoded without sound. No permission is on record. Not cleared; do not include it in the public demo or a distributable pack.
 
 **Retired prototype page (removed).** `archive/routine_micro.html`, the retired v0.2 micro-session prototype, linked to exercise GIFs and pages hosted by third parties (about a dozen hosts, including Giphy, StrengthLog, JEFIT and Pinterest), so a browser that opened it loaded those files from their owners' servers. Those links were never part of the 58-image inventory above, were not cleared, and were not used by the app or the demo. Because GitHub Pages serves the whole repository, the page was deleted in October 2026 (decision recorded in the cleanup). It remains in the git history only.
 

@@ -1,6 +1,9 @@
 // A small element builder, so the screens never build markup from strings (nothing typed by the person, and nothing from
 // the log, can become HTML). h('button', { class: 'btn', onclick: fn }, 'Text', child)
 
+// Is an exercise's picture a video clip (spec 4.5.6)? The catalog's gifUrl holds either.
+export const isVideo = (url) => /\.mp4$/i.test(url ?? '');
+
 const PROPS = new Set(['value', 'checked', 'disabled', 'hidden', 'selected', 'open']);
 
 export function h(tag, props, ...children) {

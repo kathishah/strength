@@ -12,7 +12,7 @@ describe('history by exercise', () => {
     A(log, '2026-09-28', [lift('goblet-squat', 25, [10, 10, 9]), lift('db-bench-press', 22.5, [8, 8, 8])]);
     const h = historyByExercise(log.state(), '2026-09-30');
     assert.deepEqual(h.map((g) => g.templateCode), ['A', 'B', 'C']);
-    assert.deepEqual(h[0].rows.map((r) => r.name), ['Goblet Squat', 'Dumbbell Bench Press', 'Dumbbell Romanian Deadlift', 'Chest-Supported Row', 'Dead Bug', 'Face Pull']);
+    assert.deepEqual(h[0].rows.map((r) => r.name), ['Goblet Squat', 'Dumbbell Bench Press', 'Dumbbell Romanian Deadlift', 'One-Arm Dumbbell Row (bench-supported)', 'Dumbbell Preacher Curl', 'Reverse Pec Deck', 'Plank']);
     assert.equal(h[0].rows[0].lastText, 'Mon, Sep 28 · 25 lbs × 10, 10, 9');
     assert.equal(h[0].rows[1].lastText, 'Mon, Sep 28 · 22.5 lbs × 8, 8, 8');
     assert.equal(h[0].rows[2].lastText, 'Not logged yet');
@@ -29,7 +29,7 @@ describe('history by exercise', () => {
     const extra = rows.find((r) => r.exerciseId === 'goblet-squat');
     assert.ok(extra, 'goblet squat is still there');
     assert.equal(extra.lastText, 'Mon, Sep 28 · 25 lbs × 10, 10, 10');
-    assert.equal(rows.length, 7);
+    assert.equal(rows.length, 8);
   });
 
   test('due: a scheduled increase is pending once the weight has sat for the interval', () => {
@@ -119,6 +119,17 @@ describe('history by date', () => {
     assert.match(monday.durationText, /^\d+ min$/);
     assert.deepEqual(g[1].rows.map((r) => [r.templateCode, r.missing]), [['C', 4], ['B', 4]]);
     assert.deepEqual(g[2].rows.map((r) => [r.sessionId, r.missing]), [['sess_2026-09-28', 5]]);
+  });
+
+  test('a workout from before the v1.24 change is counted against the slots it had then; a later one against the new ones', () => {
+    const six = ['goblet-squat', 'db-bench-press', 'db-romanian-deadlift', 'one-arm-db-row', 'plank', 'reverse-pec-deck'];
+    const seven = [...six, 'db-preacher-curl'];
+    const log = makeLog();
+    A(log, '2026-12-09', six.map((id) => lift(id, 10, [10])));
+    A(log, '2026-12-23', seven.map((id) => lift(id, 10, [10]))); // already the new program, dated before the change
+    A(log, '2026-12-28', six.map((id) => lift(id, 10, [10])));
+    const rows = historyByDate(log.state(), '2026-12-30').flatMap((g) => g.rows);
+    assert.deepEqual(rows.map((r) => [r.sessionId, r.exerciseCount, r.missing]), [['sess_2026-12-28', 7, 1], ['sess_2026-12-23', 7, 0], ['sess_2026-12-09', 6, 0]]);
   });
 
   test('open sessions are left out, a finished workout with nothing logged shows everything missing, and there is an empty list', () => {

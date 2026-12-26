@@ -1,8 +1,16 @@
-# Recomp Tracker — Product Spec (v1.23)
+# Recomp Tracker — Product Spec (v1.25)
 
 A mobile-first strength-training log that records workouts and suggests what to lift next. It is designed for a single private account, with data synced across that user’s devices. Activity tracking and body metrics are out of scope.
 
 ## Changelog
+- **v1.25**
+  - With a mouse (0.B.1, 6.3): one click of the wheel over a dial moves it one notch (the browser's own scroll passed two or three), and arrow buttons beside the cards go to the previous and next exercise. A touch screen is unchanged: it swipes, and shows no arrows.
+  - A card can show a video clip instead of a GIF (4.5.6): the cross-body hammer curl's is a silent video that loops, in a taller box. A tap pauses or starts it.
+- **v1.24**
+  - New program mix (4.1, 4.3, 4.5, 5.3, 5.6): direct biceps and side-shoulder work, less leg volume. Each workout has 7 exercises and 17 or 18 sets. Curls are new: Dumbbell Preacher Curl (A), Strict EZ Bar Curl (B), Face-Away Cable Curl and Cross-Body Hammer Curl (C), and the Dumbbell Lateral Raise is a slot of its own in B and C. The squat, hinge and leg press slots drop from 3 sets to 2. Reverse lunge leaves C (it is offered under Leg press with Step-up) and the pushup slot leaves B (pushup stays under Dumbbell bench press).
+  - Defaults change to what a slot was mostly swapped to in use: One-Arm Dumbbell Row (A4, was Chest-supported row), Reverse Pec Deck (A6, was Face pull), Plank (A7, was Dead bug), Machine High Row (B2, was Lat pulldown). The former default is the slot's alternative. A saved swap still applies only where the exercise is one of the slot's options.
+  - Three slots have no alternative (both lateral raises, the hammer curl), so their cards have no Options button. The catalog goes from 61 to 65; the four curls have third-party images (4.5.6; the hammer curl's is a video), not cleared for redistribution.
+  - History by date (6.6) counts a workout logged before this change against the slots it had then, so earlier workouts are not tagged "missing".
 - **v1.23**
   - Options list shows the original, not the exercise in use (6.3): after **Use this** the list no longer repeats the exercise now on the card (it was a disabled "In use" row) and instead starts with the original exercise and a **Revert** button, then the other alternatives with **Use this**. Before a swap the list is the slot's alternatives, as before. The Options count does not change on a swap. **Revert** is drawn in reversed colours (dark with bright text on the light theme, bright with dark text on the dark theme) so it stands apart from **Use this**. The card's "Swapped from <original> · Revert" note is removed: after a swap the card shows nothing extra, and the way back is Options. Display only: a swap and a revert are the same events as before. Journal: [options list, revert](../journal/2026-11-11-0947-options-list-revert.md).
 - **v1.22**
@@ -193,7 +201,7 @@ Same delivery as v0.1: a single static `index.html` on GitHub Pages, no build st
 | Saturday, Sunday | Rest / activity |
 
 - **Header (sticky):** pinned to the top while scrolling. It has only two parts: a status line, e.g. "Mon · Workout A · 2/6 done", "Tue · Recovery · Round 1 · 3/8", or "Sat · Rest day"; and the day selector (v0.1 dots). It starts collapsed, showing only the status line with a chevron. Tapping the status line expands it to show the day selector. Picking a day collapses it, and so does scrolling down while it's expanded. A small icon button at the right end of the status line cycles the theme and is always visible. There is no title, date, phase chip, or progress row.
-- **Card carousel:** all of a day's cards sit in one continuous horizontal swipe carousel (one card per swipe, neighbors peeking at the edges). Swiping past the second exercise of a superset continues into the next superset. Navigation is by swipe only: no Prev/Next buttons, dots, or position indicator. Replaces v0.1's one-card-at-a-time view.
+- **Card carousel:** all of a day's cards sit in one continuous horizontal swipe carousel (one card per swipe, neighbors peeking at the edges). Swiping past the second exercise of a superset continues into the next superset. On a touch screen navigation is by swipe only: no Prev/Next buttons, dots, or position indicator. With a mouse (v1.25) a ‹ and a › button beside the cards go to the previous and next exercise; neither shows where there is nowhere to go. Replaces v0.1's one-card-at-a-time view.
 - Rest card: dance classes, a longer hike, or 8,000–10,000 steps, plus "Take at least one full rest day this week (an easy walk is fine)" and the next gym day.
 - **Theme:** light and dark themes. A single small icon button (44 px tap area, 18 px icon) in the header cycles System → Light → Dark, showing a half-filled circle, a sun, or a moon. The default "System" follows the device setting and switches live when it changes. Stored per device (`localStorage` key `strengthTheme`) and applied before first paint, so there's no flash of the wrong theme.
 
@@ -304,10 +312,10 @@ Personal health measurements are intentionally omitted from this public product 
 - 3 full-body gym sessions per week, rotating **A → B → C → A …**. Rotation is by last completed workout, not by weekday.
 - No gym sessions on consecutive days. If the user starts a gym session the day after a previous gym session, show a non-blocking warning.
 - Tuesday and Thursday: sitting recovery mobility routine only (Section 4.6), done at home. These are recovery days for the upper body: no pushups or other resistance work.
-- Recovery rule: each muscle group gets at least 48 hours between resistance sessions (ACSM guidance for older adults). A schedule with sessions spaced through the week satisfies this; pushups live in Workout B for this reason.
+- Recovery rule: each muscle group gets at least 48 hours between resistance sessions (ACSM guidance for older adults). A schedule with sessions spaced through the week satisfies this.
 - At least one full rest day per week (an easy walk is fine).
 - dance classes 3x/week, 1 longer hike per week, and daily steps are tracked on the Apple Watch, outside this app.
-- Target gym session length: ~45 minutes (straight sets with about 90 s rest run close to that for Workout B, 17 sets; a busy day may run past it).
+- Target gym session length: ~45 minutes (straight sets with about 90 s rest run close to that for 17 or 18 sets; a busy day may run past it).
 
 ### 4.2 Gym warm-up — not in the app
 A warm-up (about 5 min of easy-to-brisk cardio, then the McGill Big 3: curl-up, side plank, bird dog) is still recommended, but the app does not show, time, or log it. ~~Ramp-up sets (5.5) are part of the workout, not the warm-up.~~
@@ -319,64 +327,75 @@ Exercises are done one at a time, in slot order: all sets of one exercise before
 **Workout A**
 | Slot | Exercise | Sets | Reps | Type |
 |---|---|---|---|---|
-| 1 | Goblet squat | 3 | 8–12 | dumbbell |
+| 1 | Goblet squat | 2 | 8–12 | dumbbell |
 | 2 | Dumbbell bench press | 3 | 8–12 | dumbbell |
-| 3 | Dumbbell Romanian deadlift | 3 | 8–10 | dumbbell |
-| 4 | Chest-supported row | 3 | 10–12 | dumbbell/machine |
-| 5 | Dead bug | 2 | 8 per side | bodyweight |
-| 6 | Face pull | 2 | 12–15 | cable |
+| 3 | Dumbbell Romanian deadlift | 2 | 8–10 | dumbbell |
+| 4 | One-arm dumbbell row | 3 | 10–12 | dumbbell |
+| 5 | Dumbbell preacher curl | 3 | 8–12 | dumbbell |
+| 6 | Reverse pec deck | 2 | 12–15 | machine |
+| 7 | Plank | 2 | 45 s hold | hold |
 
 **Workout B**
 | Slot | Exercise | Sets | Reps | Type |
 |---|---|---|---|---|
-| 1 | Leg press | 3 | 10–12 | machine |
-| 2 | Lat pulldown | 3 | 10–12 | cable |
-| 3 | Hip thrust | 3 | 10–12 | barbell/machine |
+| 1 | Leg press | 2 | 10–12 | machine |
+| 2 | Machine high row | 3 | 10–12 | machine |
+| 3 | Hip thrust | 2 | 10–12 | barbell/machine |
 | 4 | Seated dumbbell shoulder press | 3 | 8–12 | dumbbell |
-| 5 | Pushup | 3 | per ladder level (standard: 10–20) | bodyweight_ladder |
-| 6 | 45° back extension | 2 | 10–15 | bodyweight_loadable |
+| 5 | Dumbbell lateral raise | 3 | 12–15 | dumbbell |
+| 6 | Strict EZ bar curl | 3 | 6–8 | barbell |
+| 7 | 45° back extension | 2 | 10–15 | bodyweight_loadable |
 
 **Workout C**
 | Slot | Exercise | Sets | Reps | Type |
 |---|---|---|---|---|
-| 1 | Trap bar deadlift | 3 | 6–10 | barbell |
+| 1 | Trap bar deadlift | 2 | 6–10 | barbell |
 | 2 | Incline dumbbell press | 3 | 8–12 | dumbbell |
-| 3 | Reverse lunge | 2 | 8 per leg | dumbbell |
-| 4 | Seated cable row | 3 | 10–12 | cable |
-| 5 | Farmer carry | 3 | 40 m | carry (load + distance) |
+| 3 | Seated cable row | 3 | 10–12 | cable |
+| 4 | Face-away cable curl | 3 | 10–12 per side | cable |
+| 5 | Cross-body hammer curl | 2 | 8–10 per side | dumbbell |
+| 6 | Dumbbell lateral raise | 2 | 12–15 | dumbbell |
+| 7 | Farmer carry | 2 | 40 m | carry (load + distance) |
 
 **Exercise cues to seed (shown on tap):**
 - 45° back extension: "Start bodyweight only. Move slowly, pause 1 s at the top. Go only as low as comfortable. Stop when the body forms a straight line; don't arch or swing."
 - Face pull: "Rope at face height, pull toward forehead, elbows high, squeeze shoulder blades."
-- Pushup: "Body in a straight line from head to heels, like a moving plank. Stop 2–3 reps short of failure." Starting point: level 1 (standard), target 10 reps per set. Rationale to display in exercise info: "Baseline was 15, 15, 10, 5 over 4 sets, so later sets reached failure. Starting at 10 reps with 2–3 in reserve keeps quality high and leaves room to progress." Pushups double as core (anti-extension) work, replacing the Pallof press.
+- Pushup: "Body in a straight line from head to heels, like a moving plank. Stop 2–3 reps short of failure." Starting point: level 1 (standard), target 10 reps per set. Rationale to display in exercise info: "Baseline was 15, 15, 10, 5 over 4 sets, so later sets reached failure. Starting at 10 reps with 2–3 in reserve keeps quality high and leaves room to progress." Pushups double as core (anti-extension) work.
+- Curls (all four, seeded in the catalog): lower for 3–4 s through the whole range without swinging; turn the little finger up on the supinated curls; on the last set of the preacher, EZ bar and face-away curls add a few half reps from the bottom. No cheat curls: the swing goes through the lower back.
 
 ### 4.4 Post-lift cardio — not in the app
-An optional 10–15 min incline walk after lifting is still fine, but the app does not show or log it.
+An optional 15–20 min incline walk or bike ride after lifting is still fine, but the app does not show or log it.
 
 ### 4.5 Back-friendly substitutions
 Each slot must support swapping the exercise for an alternative. Swaps persist for future sessions of that workout until changed back. A swapped-in exercise takes the sets and reps of the slot it replaces (plank, a timed hold, keeps its own 45 s start).
 
-**What counts as an alternative (v1.19).** It trains the same movement and main muscles as the slot, is at least as back-friendly as the default (supported or low spinal load, no loaded spinal flexion), and is found in a normal gym (this gym has all machines, cables and a landmine, but no sled). A variation of the default with a different grip, machine or stride (for example neutral-grip pulldown, machine hip thrust, walking lunge) is not an alternative. Seed these, at least 1 per slot and no upper limit, since v1.22 (the exercises new in v1.19 are in 4.5.2, those new in v1.22 in 4.5.4):
+**What counts as an alternative (v1.19).** It trains the same movement and main muscles as the slot, is at least as back-friendly as the default (supported or low spinal load, no loaded spinal flexion), and is found in a normal gym (this gym has all machines, cables and a landmine, but no sled). A variation of the default with a different grip, machine or stride (for example neutral-grip pulldown, machine hip thrust, walking lunge) is not an alternative. Seed these, with no upper limit (at least 1 per slot, except the three noted under the table since v1.24), (the exercises new in v1.19 are in 4.5.2, those new in v1.22 in 4.5.4):
 
 | Slot | Exercise | Alternatives |
 |---|---|---|
 | A1 | Goblet squat | Leg press, Box squat, Hack Squat, Leg Extension |
 | A2 | Dumbbell bench press | Machine chest press, Pushup, Cable Chest Press, Pec Deck Fly, Dumbbell Floor Press, Dumbbell Chest Fly, Incline Dumbbell Press |
 | A3 | Dumbbell Romanian deadlift | Hip thrust, Cable pull-through, Seated Leg Curl |
-| A4 | Chest-supported row | Seated cable row, Machine row, One-Arm Dumbbell Row, Single-Arm Cable Row |
-| A5 | Dead bug | Pallof press, Plank, Side plank, Bird dog (weighted hold) |
-| A6 | Face pull | Reverse pec deck, Band pull-apart, Cable Reverse Fly, Chest-Supported Rear Delt Raise, Incline-Bench Dumbbell Y Raise |
-| B1 | Leg press | Hack Squat, Goblet squat, Split squat, Leg Extension |
-| B2 | Lat pulldown | Machine High Row, Dumbbell Pullover, One-Arm Dumbbell Row |
+| A4 | One-arm dumbbell row | Chest-supported row, Seated cable row, Machine row, Single-Arm Cable Row |
+| A5 | Dumbbell preacher curl | Strict EZ bar curl, Face-away cable curl |
+| A6 | Reverse pec deck | Cable Reverse Fly, Face pull, Band pull-apart, Chest-Supported Rear Delt Raise, Incline-Bench Dumbbell Y Raise |
+| A7 | Plank | Dead bug, Pallof press, Side plank, Bird dog (weighted hold) |
+| B1 | Leg press | Hack Squat, Goblet squat, Split squat, Leg Extension, Reverse lunge, Step-up |
+| B2 | Machine high row | Lat pulldown, Dumbbell Pullover, One-Arm Dumbbell Row |
 | B3 | Hip thrust | Cable pull-through, Cable Glute Kickback |
-| B4 | Seated dumbbell shoulder press | Machine shoulder press, Landmine press, Dumbbell Lateral Raise, Seated Arnold Press, Half-Kneeling One-Arm Dumbbell Press |
-| B5 | Pushup | Machine chest press, Pallof press (for sessions where pressing should be skipped, e.g. shoulder discomfort), Cable Chest Press, Pec Deck Fly, Dumbbell Floor Press, Dumbbell Chest Fly, Incline Dumbbell Press, Dumbbell Bench Press |
-| B6 | 45° back extension | Machine back extension, Bird dog (weighted hold), Cable pull-through, Plank |
+| B4 | Seated dumbbell shoulder press | Machine shoulder press, Landmine press, Seated Arnold Press, Half-Kneeling One-Arm Dumbbell Press |
+| B5 | Dumbbell lateral raise | — |
+| B6 | Strict EZ bar curl | Dumbbell preacher curl, Face-away cable curl |
+| B7 | 45° back extension | Machine back extension, Bird dog (weighted hold), Cable pull-through, Plank |
 | C1 | Trap bar deadlift | Bulgarian split squat, Leg press, Hack Squat, Dumbbell Romanian deadlift |
 | C2 | Incline dumbbell press | Incline Machine Press, Landmine press, Machine chest press, Dumbbell Floor Press, Dumbbell Bench Press |
-| C3 | Reverse lunge | Split squat, Step-up |
-| C4 | Seated cable row | Machine row, Chest-supported row, Single-Arm Cable Row, One-Arm Dumbbell Row |
-| C5 | Farmer carry | Suitcase carry (one side), Goblet Carry, Trap Bar Carry |
+| C3 | Seated cable row | Machine row, Chest-supported row, Single-Arm Cable Row, One-Arm Dumbbell Row |
+| C4 | Face-away cable curl | Dumbbell preacher curl, Strict EZ bar curl |
+| C5 | Cross-body hammer curl | — |
+| C6 | Dumbbell lateral raise | — |
+| C7 | Farmer carry | Suitcase carry (one side), Goblet Carry, Trap Bar Carry |
+
+In a curl slot the other curls count as alternatives, although they are variations of one movement. The lateral raise and hammer curl slots have none.
 
 Side plank is also a recovery-routine item (4.6); as an alternative it is a `hold` (completion only, 15–20 s), as band pull-apart already is. Plank is a `timed` hold (5.4): a time in seconds for each set, starting at 45.
 
@@ -396,23 +415,23 @@ Catalog entries (name, cue, muscles, type, image) for these 16 are written durin
 | leg-extension | Leg Extension | machine | Quads | Goblet squat (A1) · Leg press (B1) | 30 lbs |
 | seated-leg-curl | Seated Leg Curl | machine | Hamstrings | Dumbbell Romanian deadlift (A3) | 30 lbs |
 | cable-glute-kickback | Cable Glute Kickback | cable | Glutes | Hip thrust (B3) | 10 lbs |
-| cable-chest-press | Cable Chest Press | cable | Chest, Triceps, Shoulders | Dumbbell bench press (A2) · Pushup (B5) | 15 lbs per handle |
-| pec-deck-fly | Pec Deck Fly | machine | Chest | Dumbbell bench press (A2) · Pushup (B5) | 40 lbs |
+| cable-chest-press | Cable Chest Press | cable | Chest, Triceps, Shoulders | Dumbbell bench press (A2) | 15 lbs per handle |
+| pec-deck-fly | Pec Deck Fly | machine | Chest | Dumbbell bench press (A2) | 40 lbs |
 | incline-machine-press | Incline Machine Press | machine | Chest, Shoulders, Triceps | Incline dumbbell press (C2) | 40 lbs |
-| machine-high-row | Machine High Row | machine | Lats, Upper back | Lat pulldown (B2) | 40 lbs |
-| one-arm-db-row | One-Arm Dumbbell Row (bench-supported) | dumbbell | Back, Lats, Biceps | Chest-supported row (A4) · Seated cable row (C4) | 20 lbs |
-| single-arm-cable-row | Single-Arm Cable Row | cable | Back, Lats, Biceps | Chest-supported row (A4) · Seated cable row (C4) | 20 lbs |
-| cable-reverse-fly | Cable Reverse Fly | cable | Rear delts, Upper back | Face pull (A6) | 10 lbs per handle |
-| chest-supported-rear-delt-raise | Chest-Supported Rear Delt Raise | dumbbell | Rear delts, Upper back | Face pull (A6) | 5 lbs |
-| db-lateral-raise | Dumbbell Lateral Raise | dumbbell | Shoulders | Seated dumbbell shoulder press (B4) | 5 lbs |
-| plank | Plank | hold | Core | Dead bug (A5) · 45° back extension (B6) | none (timed hold, starts at 45 s) |
-| goblet-carry | Goblet Carry | carry | Core, Grip, Upper back | Farmer carry (C5) | 25 lbs (one dumbbell) |
-| trap-bar-carry | Trap Bar Carry (high handles) | carry | Grip, Traps, Core, Glutes | Farmer carry (C5) | the empty trap bar (45 lbs; 45–65 by bar) |
+| machine-high-row | Machine High Row | machine | Lats, Upper back | Default of slot B2 | 40 lbs |
+| one-arm-db-row | One-Arm Dumbbell Row (bench-supported) | dumbbell | Back, Lats, Biceps | Default of slot A4; Machine high row (B2) · Seated cable row (C3) | 20 lbs |
+| single-arm-cable-row | Single-Arm Cable Row | cable | Back, Lats, Biceps | One-arm dumbbell row (A4) · Seated cable row (C3) | 20 lbs |
+| cable-reverse-fly | Cable Reverse Fly | cable | Rear delts, Upper back | Reverse pec deck (A6) | 10 lbs per handle |
+| chest-supported-rear-delt-raise | Chest-Supported Rear Delt Raise | dumbbell | Rear delts, Upper back | Reverse pec deck (A6) | 5 lbs |
+| db-lateral-raise | Dumbbell Lateral Raise | dumbbell | Shoulders | Default of slots B5 and C6 | 5 lbs |
+| plank | Plank | hold | Core | Default of slot A7; 45° back extension (B7) | none (timed hold, starts at 45 s) |
+| goblet-carry | Goblet Carry | carry | Core, Grip, Upper back | Farmer carry (C7) | 25 lbs (one dumbbell) |
+| trap-bar-carry | Trap Bar Carry (high handles) | carry | Grip, Traps, Core, Glutes | Farmer carry (C7) | the empty trap bar (45 lbs; 45–65 by bar) |
 
 Load steps are the 5.3 defaults, with the small cable exercises (glute kickback, reverse fly, single-arm row) at +5, like face pull, and trap bar carry at +10 total, like the trap bar deadlift. Goblet carry is one dumbbell, trap bar carry is one total load: a carry card does not say "per hand" for them.
 
 #### 4.5.3 Exercise images (optional local media)
-The catalog may point to `app/img/<id>.gif` (or `.webp`), but exercise images are optional. The existing 51 source URLs are third-party media without documented redistribution rights; see [`docs/MEDIA-RIGHTS-AUDIT.md`](MEDIA-RIGHTS-AUDIT.md). The six exercises of 4.5.4 are the exception: their images are original art by the repository owner, released under the repository's license, so they have no source URL and no credit line (the catalog marks them `original`). They are in `demo/media/<id>.gif` for the demo, and the owner's own copy in the git-ignored `app/img/` shows them in the app. When a local file is absent, the app uses its built-in placeholder.
+The catalog may point to `app/img/<id>.gif` (or `.webp`, or `.mp4` for a clip, 4.5.6), but exercise images are optional. The existing 54 source URLs are third-party media without documented redistribution rights; see [`docs/MEDIA-RIGHTS-AUDIT.md`](MEDIA-RIGHTS-AUDIT.md). The six exercises of 4.5.4 are the exception: their images are original art by the repository owner, released under the repository's license, so they have no source URL and no credit line (the catalog marks them `original`). They are in `demo/media/<id>.gif` for the demo, and the owner's own copy in the git-ignored `app/img/` shows them in the app. When a local file is absent, the app uses its built-in placeholder.
 
 - `scripts/image-sources.json` records source URLs for the existing media set. `scripts/fetch-images.mjs` is an optional downloader and is not part of the default preview or deployment path. Fetching a file does not grant rights to use or redistribute it.
 - `app/img/` is not committed. `scripts/deploy-app.sh` skips image upload by default; `--include-images` uploads local files only and requires documented redistribution rights for every included asset.
@@ -451,14 +470,37 @@ Dumbbell options for the upper body. Catalog entries (name, cue, muscles, type, 
 
 | Id | Name | Type | Muscles | Alternative for (workout, slot) | Start |
 |---|---|---|---|---|---|
-| db-floor-press | Dumbbell Floor Press | dumbbell | Chest, Triceps | Dumbbell bench press (A2) · Pushup (B5) · Incline dumbbell press (C2) | 20 lbs |
-| db-chest-fly | Dumbbell Chest Fly | dumbbell | Chest | Dumbbell bench press (A2) · Pushup (B5) | 10 lbs |
-| db-pullover | Dumbbell Pullover | dumbbell | Lats, Chest | Lat pulldown (B2) | 20 lbs (one dumbbell) |
+| db-floor-press | Dumbbell Floor Press | dumbbell | Chest, Triceps | Dumbbell bench press (A2) · Incline dumbbell press (C2) | 20 lbs |
+| db-chest-fly | Dumbbell Chest Fly | dumbbell | Chest | Dumbbell bench press (A2) | 10 lbs |
+| db-pullover | Dumbbell Pullover | dumbbell | Lats, Chest | Machine high row (B2) | 20 lbs (one dumbbell) |
 | seated-arnold-press | Seated Arnold Press | dumbbell | Shoulders | Seated dumbbell shoulder press (B4) | 15 lbs |
 | half-kneeling-one-arm-db-press | Half-Kneeling One-Arm Dumbbell Press | dumbbell | Shoulders, Core | Seated dumbbell shoulder press (B4) | 10 lbs |
-| incline-bench-db-y-raise | Incline-Bench Dumbbell Y Raise | dumbbell | Rear delts, Lower traps | Face pull (A6) | 5 lbs |
+| incline-bench-db-y-raise | Incline-Bench Dumbbell Y Raise | dumbbell | Rear delts, Lower traps | Reverse pec deck (A6) | 5 lbs |
 
-Also offered in more slots (no new entry): Incline dumbbell press in A2 and B5, Dumbbell bench press in C2 and B5, One-Arm Dumbbell Row in B2.
+Also offered in more slots (no new entry): Incline dumbbell press in A2, Dumbbell bench press in C2, One-Arm Dumbbell Row in B2.
+
+#### 4.5.5 Exercises added in v1.24
+Curls. Catalog entries (name, cue, muscles, type) are in `app/js/seed/catalog.js`. Each has a third-party image (4.5.6), not cleared for redistribution (`docs/MEDIA-RIGHTS-AUDIT.md`). **Start** is the pre-filled first weight (5.6).
+
+| Id | Name | Type | Muscles | Default of | Start |
+|---|---|---|---|---|---|
+| db-preacher-curl | Dumbbell Preacher Curl | dumbbell | Biceps | slot A5 | 10 lbs per hand |
+| ez-bar-curl | Strict EZ Bar Curl | barbell | Biceps | slot B6 | 30 lbs (bar included) |
+| face-away-cable-curl | Face-Away Cable Curl | cable | Biceps | slot C4 | 10 lbs per side |
+| cross-body-hammer-curl | Cross-Body Hammer Curl | dumbbell | Brachialis, Forearms | slot C5 | 15 lbs per hand |
+
+#### 4.5.6 Images of the exercises added in v1.24
+Where the four curl images came from. Three are GIFs from StrengthLog:
+
+| Exercise id | Source image URL | Credit (label and page) | Notes |
+|---|---|---|---|
+| db-preacher-curl | https://www.strengthlog.com/wp-content/uploads/2020/03/Dumbbell-Preacher-Curl.gif | StrengthLog: https://www.strengthlog.com/dumbbell-preacher-curl/ | Shows the incline-bench version. |
+| ez-bar-curl | https://www.strengthlog.com/wp-content/uploads/2024/11/EZ-curl.gif | StrengthLog: https://www.strengthlog.com/ez-curl/ | Shows a free-standing curl, not against a wall. |
+| face-away-cable-curl | https://www.strengthlog.com/wp-content/uploads/2024/11/Bayesian-curls.gif | StrengthLog: https://www.strengthlog.com/bayesian-curl/ |  |
+
+The cross-body hammer curl shows the whole of a video the owner supplied, as a silent H.264 `.mp4` (`app/img/cross-body-hammer-curl.mp4`, about 19 s; a GIF of it was eight times the size). The video is someone else's, so it is not original art and is not cleared for redistribution. It has no source URL, so `scripts/fetch-images.mjs` cannot fetch it, and no credit line yet (the catalog marks it `clip`).
+
+The card plays a clip muted and looping, in a box up to 420 px high, since the video is upright; a tap pauses or starts it, which also covers a phone that will not start it by itself. The app loads the file whole and plays it from memory, so the service worker caches it for offline like an image. If it cannot be loaded, the card shows the placeholder.
 
 ### 4.6 Tuesday/Thursday sitting recovery routine (~10 min, at home)
 2 rounds. Shown as guidance only: one card per exercise with prescription and cue. Nothing is checked off, logged, or synced.
@@ -511,7 +553,7 @@ For per-side exercises (reverse lunge, Pallof press, dead bug), reps are per sid
 | Carry | +5 lbs per hand |
 | ~~Bodyweight loadable~~ | ~~+5 lbs (plate held to chest)~~ (no progression, see 5.4) |
 
-Exercises added in v1.19 (4.5.2) use these defaults, with the exceptions noted there: cable glute kickback, cable reverse fly and single-arm cable row +5; trap bar carry +10 total; goblet carry (one dumbbell) +5. Exercises added in v1.22 (4.5.4) use the 2.5 per dumbbell default, except the dumbbell pullover (one dumbbell) +5.
+Since v1.24 the reverse pec deck, the Strict EZ Bar Curl and the Face-Away Cable Curl go up by +5, like the face pull. Exercises added in v1.19 (4.5.2) use these defaults, with the exceptions noted there: cable glute kickback, cable reverse fly and single-arm cable row +5; trap bar carry +10 total; goblet carry (one dumbbell) +5. Exercises added in v1.22 (4.5.4) use the 2.5 per dumbbell default, except the dumbbell pullover (one dumbbell) +5.
 
 ### 5.4 Bodyweight exercises
 **Timed hold (plank, v1.22).** The time held is logged for each set, in whole seconds (`holdSeconds`). A set opens at the seconds that set had last time, else 45; a set not logged last time takes the one before it. The app never suggests a longer time. A set with no time is left out when the exercise is ticked.
@@ -569,6 +611,14 @@ Dumbbell values are per hand. Leg press values are added plates, excluding the s
 | Reverse lunge | 0 | 10 | Bodyweight first |
 | Seated cable row | 60 | — | |
 | Farmer carry | 35 | — | |
+| One-arm dumbbell row | 20 | — | |
+| Dumbbell preacher curl | 10 | — | |
+| Reverse pec deck | 20 | — | |
+| Machine high row | 40 | — | |
+| Dumbbell lateral raise | 5 | — | |
+| Strict EZ bar curl | 30 | — | Bar included |
+| Face-away cable curl | 10 | — | |
+| Cross-body hammer curl | 15 | — | |
 
 **No history (v1.14).** An exercise whose `startingWeightLbs` is 0 and that has a `firstLoadedWeightLbs` (leg press 50, hip thrust 45, reverse lunge 10) pre-fills its first-loaded weight instead of 0, and the person can still log less. Once a weight has been logged, the pre-fill is that (5.2), including a logged 0.
 
@@ -590,14 +640,14 @@ Struck examples belong to removed rules (v1.13). Unless stated otherwise, assume
 - Goblet squat, last session 12, 11, 10 at 35 lbs → suggest 35 lbs, add reps.
 - ~~Lat pulldown, range 10–12, last two sessions each had a set of 8 at 100 lbs → suggest 90 lbs.~~
 - ~~Reverse lunge 8 per leg (repMin = repMax = 8), 2×8 achieved → suggest +5 lbs.~~
-- Phase 1 week 2 → Workout A shows its full set counts (3, 3, 3, 3, 2, 2).
+- Phase 1 week 2 → Workout A shows its full set counts (2, 3, 2, 3, 3, 2, 2).
 - ~~Back extension, last session 2×15 at 0 lbs → suggest 5 lbs, target 10 reps.~~
 - ~~Back extension at 5 lbs, below 10 reps on a set in each of the last 2 sessions → suggest 0 lbs.~~
 - ~~Trap bar deadlift working weight 135 lbs (increment 10) → ramp sets 70 × 8 (67.5 rounds to 70) and 100 × 4 (101.25 rounds to 100).~~
 - ~~Goblet squat working weight 15 lbs (increment 5) → ramp sets 10 × 8 (7.5 rounds to 10) and 10 × 4 (11.25 rounds to 10); both kept since neither is 0 or 15.~~
 - ~~Hip thrust with no history → no ramp sets.~~
 - ~~Face pull (slot 6) → never gets ramp sets.~~
-- Goblet squat, no history → pre-filled 20 lbs on every set; user logs 25 instead → 25 is stored as actual, 20 as suggested.
+- Dumbbell bench press, no history → pre-filled 20 lbs on every set; user logs 25 instead → 25 is stored as actual, 20 as suggested.
 - ~~Goblet squat calibration, set 1 at 20 lbs rated "Too easy" → set 2 pre-filled at 25 lbs.~~
 - ~~Dumbbell RDL calibration, set 1 at 15 lbs rated "Too hard" → set 2 pre-filled at 10 lbs.~~
 - ~~Hip thrust, last session 2×12 at 0 lbs (range 10–12) → suggest 45 lbs, target 10 reps.~~
@@ -613,19 +663,19 @@ Struck examples belong to removed rules (v1.13). Unless stated otherwise, assume
 - ~~Pushup level 1, last session 14, 12, 10 → stay at level 1.~~
 - ~~Pushup level 2, below 8 reps on a set in each of the last 2 sessions → suggest level 1.~~
 - ~~Pushup at level 1 for 5 weeks without reaching 3×20 → no scheduled increase (ladder exercises excluded).~~
-- Workout B in Phase 1 → pushups show 3 sets, and 3 sets in Phase 2 too; ~~in a deload week, 2 sets~~.
+- Workout B in Phase 1 → the Strict EZ Bar Curl shows 3 sets, and 3 sets in Phase 2 too; ~~in a deload week, 2 sets~~.
 - ~~Pushup is never flagged loadsBack and never gets ramp-up sets.~~
 - ~~TRX row at level 2, last session 3×15 → suggest level 3, target 10 reps, highlighted "↑ Level 3 · Earned".~~
 - ~~TRX row at level 3, reps not at top, 21 days since last level increase → suggest level 4, "Scheduled".~~
 - ~~TRX chest press at level 1, below the bottom of the range in each of the last 2 sessions → stays at level 1 (minimum).~~
 - ~~TRX row at level 5 with 3×15 → stays at level 5; show the slower-lowering hint.~~
 - Swapping Dumbbell bench press → Pushup pre-fills level 1 with no history; ~~no ramp-up sets~~.
-- Goblet squat, last session 25 × 12, 30 × 12, 35 × 11 → the dials open at 25, 30 and 35 and the suggestion reads "Suggested: 25 / 30 / 35 lbs" (not 35 on every set).
-- Goblet squat, last session 35, 35, 35; the user changes set 1 to 40 → sets 2 and 3 follow to 40. Last session 25, 30, 35 and set 1 changed to 30 → set 2 stays 30 and set 3 stays 35.
-- Goblet squat, last session only sets 25 and 30, plan 3 sets → the dials open at 25, 30, 30. Last session set 2 skipped (25, then 35 as set 3) → 25, 25, 35. Last session 4 sets → the first three.
+- Dumbbell bench press, last session 25 × 12, 30 × 12, 35 × 11 → the dials open at 25, 30 and 35 and the suggestion reads "Suggested: 25 / 30 / 35 lbs" (not 35 on every set).
+- Dumbbell bench press, last session 35, 35, 35; the user changes set 1 to 40 → sets 2 and 3 follow to 40. Last session 25, 30, 35 and set 1 changed to 30 → set 2 stays 30 and set 3 stays 35.
+- Dumbbell bench press, last session only sets 25 and 30, plan 3 sets → the dials open at 25, 30, 30. Last session set 2 skipped (25, then 35 as set 3) → 25, 25, 35. Last session 4 sets → the first three.
 - Pushup, last session at levels 2, 3, 3 → the dials open at levels 2, 3, 3.
-- Goblet squat, last session 25, 30, 35, scheduled increase due (5.12) → the dials open at 30, 35, 40 and the increase text reads "↑ +5 lbs on each set · Scheduled".
-- Goblet squat, last session 25, 30, 35, now logged as 25, 32.5, 35 → each set records its own suggestion (25, 30, 35), and the next session opens at 25, 32.5, 35.
+- Dumbbell bench press, last session 25, 30, 35, scheduled increase due (5.12) → the dials open at 27.5, 32.5, 37.5 and the increase text reads "↑ +2.5 lbs on each set · Scheduled".
+- Dumbbell bench press, last session 25, 30, 35, now logged as 25, 32.5, 35 → each set records its own suggestion (25, 30, 35), and the next session opens at 25, 32.5, 35.
 
 ### ~~5.8 Deload weeks~~ — removed (v1.13)
 
@@ -708,7 +758,7 @@ Test cases:
 
 ### 6.3 Workout session (most important screen; phone-first)
 - **Exercises in one horizontal swipe carousel, as in the v0.2 viewer (0.B.1)** (v1.14): one card per swipe with the neighbours peeking, in slot order, labelled "Exercise 2 of 6" (v1.19: there are no supersets, so no grouping, no superset colour and no "Finisher"; do all sets of an exercise before the next). Each card shows: suggested weight, target reps, set count for the current phase, and last session's result (e.g. "Last: 35 × 12, 12, 11"). ~~Ramp-up sets shown above the first working set for slots 1 and 3, visually distinct.~~
-- **Logging (v1.14): one tick per exercise.** At the bottom of the card, where the viewer had "mark this exercise as done", a barrel dial per set holds the weight and one shared dial holds the reps; each shows one value, a weight dial already at that set's weight from last time (5.2) and the reps dial at the recommended reps, and turns in 2.5 lb notches (drag up for more, down for less, or tap its upper or lower half). One tick logs every set of the exercise at once; after that the card shows a one-line summary with Edit and Undo. A weight that differs between sets is set on that set's dial; a dial changed on a set carries to the sets after it only while they started out with the same value (below). Levels (pushups) use dials of 1 to 5, carries a distance dial, and plank a seconds dial per set (5 s notches, no reps dial). No RIR. The layout follows what was asked for: the GIF is the hero at the top of the card, with the cue, muscles and the Options list above the dials.
+- **Logging (v1.14): one tick per exercise.** At the bottom of the card, where the viewer had "mark this exercise as done", a barrel dial per set holds the weight and one shared dial holds the reps; each shows one value, a weight dial already at that set's weight from last time (5.2) and the reps dial at the recommended reps, and turns in 2.5 lb notches (drag up for more, down for less, or tap its upper or lower half). With a mouse wheel over a dial (v1.25), one click of the wheel is one notch, down for more; a continuous scroll, as from a trackpad, moves one notch for each notch of travel. One tick logs every set of the exercise at once; after that the card shows a one-line summary with Edit and Undo. A weight that differs between sets is set on that set's dial; a dial changed on a set carries to the sets after it only while they started out with the same value (below). Levels (pushups) use dials of 1 to 5, carries a distance dial, and plank a seconds dial per set (5 s notches, no reps dial). No RIR. The layout follows what was asked for: the GIF is the hero at the top of the card, with the cue, muscles and the Options list above the dials.
 - **Options list (v1.22).** Opening **Options** shows the alternatives in a panel three rows tall; with more than three it scrolls inside the panel (touch, wheel or scrollbar), and a list of three or fewer is shown whole. A row keeps its size (thumbnail, name, **Use this**). There is no limit on how many alternatives a slot has (4.5). **What is listed (v1.23).** Every choice for the slot except the exercise on the card, which the card already names. After a swap the first row is the original exercise with a **Revert** button (it clears the swap, 4.5), then the other alternatives with **Use this**; there is no "In use" row. **Revert** is drawn in reversed colours (dark background with bright text on the light theme, the other way round on the dark theme); **Use this** is unchanged. A swapped card has no "Swapped from" note: the original is reached from this list.
 - **Linked while equal (v1.21).** Changing the weight (or pushup level) on one set moves the sets after it that were pre-filled with the same value as the set before them, so a flat 35 / 35 / 35 follows set 1 (set 1 to 40 gives 40 / 40 / 40). A set that last time's ramp made different keeps its own value (25 / 30 / 35 with set 1 changed to 30 gives 30 / 30 / 35), and earlier sets never change.
 - For the pushup ladder, the weight field is replaced by a level dial (1–5) with the level's description shown on tap.
@@ -732,7 +782,7 @@ DEXA, waist, and body weight are not tracked in this app.
 Opened from the History icon in the header. A switch at the top picks **By exercise** or **By date**.
 - **By exercise.** Exercises grouped under Workout A, B and C (each slot's current exercise, swaps included, then anything else logged in that workout). A row shows the exercise and its last session ("Mon Sep 28 · 25 lbs × 10, 10, 9", or "Not logged yet"). A badge "↑ due" shows when a scheduled increase is pending (5.12). Tapping a row opens the exercise.
 - **Exercise detail.** The date of the last increase and the next scheduled increase date (or "Off"; "Not used" for bodyweight-based exercises, which have no progression, 5.4). A chart with a switch between **Top set** (heaviest weight; the level for pushups; the longest hold in seconds for plank; the longest distance for a carry) and **Volume** (working-set volume: weight × reps summed, reps alone for bodyweight; ramp sets excluded), with each increase marked. A table of past sessions, newest first: date and workout, the sets, the top value. Tapping a row opens that workout for editing (6.3).
-- **By date.** Every finished workout, newest first, grouped "This week", "Last week", then by month (Weeks start on Monday, Pacific dates). A row shows the workout letter, the date, exercises done of the total, working sets, duration, and an **Edit** button that opens the workout as in 6.3. A workout with an exercise that was not ticked carries an amber "1 missing" tag (more than one: "2 missing"). This replaces the Home card of v1.15.
+- **By date.** Every finished workout, newest first, grouped "This week", "Last week", then by month (Weeks start on Monday, Pacific dates). A row shows the workout letter, the date, exercises done of the total, working sets, duration, and an **Edit** button that opens the workout as in 6.3. A workout logged before the v1.24 program change (dated before 2026-12-27 and holding none of its curls) is counted against the slots it had then: A 6, B 6, C 5. A workout with an exercise that was not ticked carries an amber "1 missing" tag (more than one: "2 missing"). This replaces the Home card of v1.15.
 - Empty states say what to do ("No finished workouts yet. Finish one and it shows up here.").
 
 ### 6.7 Settings (v1.20: depends on the mode)

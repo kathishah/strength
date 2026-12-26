@@ -218,13 +218,13 @@ export const REGISTRY = {
   },
   'swap.set': {
     1: {
-      fields: { templateCode: TEMPLATE_CODE, slotNumber: int(1, 6), exerciseId },
+      fields: { templateCode: TEMPLATE_CODE, slotNumber: int(1, 12), exerciseId },
       required: ['templateCode', 'slotNumber', 'exerciseId'],
     },
   },
   'swap.cleared': {
     1: {
-      fields: { templateCode: TEMPLATE_CODE, slotNumber: int(1, 6) },
+      fields: { templateCode: TEMPLATE_CODE, slotNumber: int(1, 12) },
       required: ['templateCode', 'slotNumber'],
     },
   },

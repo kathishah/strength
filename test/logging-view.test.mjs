@@ -23,20 +23,20 @@ describe('the Home page (day view)', () => {
   test('a fresh log: Workout A is next, shown as cards with the day\'s suggestions and nothing started', () => {
     const h = home(makeLog(), '2026-09-28');
     assert.deepEqual([h.mode, h.templateCode, h.started, h.sessionId], ['workout', 'A', false, null]);
-    assert.deepEqual(h.cards.map((c) => c.name), ['Goblet Squat', 'Dumbbell Bench Press', 'Dumbbell Romanian Deadlift', 'Chest-Supported Row', 'Dead Bug', 'Face Pull']);
-    assert.equal(h.cards[0].prescription, '3 × 8–12');
+    assert.deepEqual(h.cards.map((c) => c.name), ['Goblet Squat', 'Dumbbell Bench Press', 'Dumbbell Romanian Deadlift', 'One-Arm Dumbbell Row (bench-supported)', 'Dumbbell Preacher Curl', 'Reverse Pec Deck', 'Plank']);
+    assert.equal(h.cards[0].prescription, '2 × 8–12');
     assert.equal(h.cards[0].suggestionText, 'Suggested: 20 lbs');
     assert.match(h.phaseText, /Phase 1 · stop each set with about 3 reps left/);
     assert.equal(h.warning, null);
     assert.deepEqual(h.older, []);
-    assert.equal(h.statusText, 'Mon · Workout A · 0/6 done');
+    assert.equal(h.statusText, 'Mon · Workout A · 0/7 done');
   });
 
   test('the status line counts exercises done and follows the weekday chosen in the header', () => {
     const log = makeLog();
     log.session('2026-09-28', 'A', [lift('goblet-squat', 20, [10, 10, 10])], { finished: false, id: 'sess_open', startMs: Date.parse('2026-09-28T11:00:00-07:00') });
     const h = home(log, '2026-09-28', { pickedWeekday: 3 });
-    assert.equal(h.statusText, 'Wed · Workout A · 1/6 done');
+    assert.equal(h.statusText, 'Wed · Workout A · 1/7 done');
     assert.deepEqual([h.started, h.sessionId, h.exercisesDone], [true, 'sess_open', 1]);
   });
 
@@ -103,7 +103,7 @@ describe('the Home page (day view)', () => {
   test('a workout not started yet takes what was typed from the pending draft', () => {
     const typed = setRowField(emptyDraft('pending'), 'goblet-squat', 1, 'weightLbs', 30);
     const h = home(makeLog(), '2026-09-28', { draftFor: () => typed });
-    assert.deepEqual(h.cards[0].rows.map((r) => r.weightLbs), [30, 30, 30]);
+    assert.deepEqual(h.cards[0].rows.map((r) => r.weightLbs), [30, 30]);
   });
 });
 
@@ -115,15 +115,15 @@ describe('session view', () => {
     assert.equal(view(log).finished, true);
   });
 
-  test('Workout A, week 2: the header, six cards in slot order, the full set counts', () => {
+  test('Workout A, week 2: the header, seven cards in slot order, the full set counts', () => {
     const v = view(open());
     assert.equal(v.templateCode, 'A');
     assert.equal(v.programWeek, 2);
     assert.equal(v.phase, 1);
     assert.equal(v.phaseText, 'Phase 1 · stop each set with about 3 reps left');
-    assert.deepEqual(cards(v).map((c) => c.slot), [1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(cards(v).map((c) => c.rows.length), [3, 3, 3, 3, 2, 2]);
-    assert.equal(v.plannedSets, 16);
+    assert.deepEqual(cards(v).map((c) => c.slot), [1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual(cards(v).map((c) => c.rows.length), [2, 3, 2, 3, 3, 2, 2]);
+    assert.equal(v.plannedSets, 17);
     assert.equal(v.loggedSets, 0);
     assert.equal(v.canFinish, false);
   });
@@ -132,13 +132,13 @@ describe('session view', () => {
     const v = view(open(makeLog(), '2026-11-02'));
     assert.equal(v.phase, 2);
     assert.equal(v.phaseText, 'Phase 2 · stop each set with 1–2 reps left');
-    assert.deepEqual(cards(v).map((c) => c.rows.length), [3, 3, 3, 3, 2, 2]);
+    assert.deepEqual(cards(v).map((c) => c.rows.length), [2, 3, 2, 3, 3, 2, 2]);
   });
 
   test('workout C has a carry with weight and distance, as its last exercise', () => {
     const v = view(open(makeLog(), '2026-11-02', 'C'));
     const carryCard = card(v, 'farmer-carry');
-    assert.equal(carryCard.prescription, '3 × 40 m');
+    assert.equal(carryCard.prescription, '2 × 40 m');
     assert.deepEqual([carryCard.inputs.weight, carryCard.inputs.distance, carryCard.inputs.reps], [true, true, false]);
     assert.equal(cards(v).at(-1).exerciseId, 'farmer-carry');
   });
@@ -149,12 +149,12 @@ describe('session view', () => {
     open(log, '2026-10-05', 'A', { id: 'sess_open' });
     const c = card(view(log), 'goblet-squat');
     assert.equal(c.name, 'Goblet Squat');
-    assert.equal(c.prescription, '3 × 8–12');
+    assert.equal(c.prescription, '2 × 8–12');
     assert.equal(c.suggestionText, 'Suggested: 35 lbs');
     assert.equal(c.sourceLabel, 'Same as last time');
     assert.equal(c.lastText, 'Last (Mon, Sep 28): 35 × 12, 12, 11');
     assert.equal(c.increaseText, null);
-    assert.deepEqual(c.rows.map((r) => r.weightLbs), [35, 35, 35]);
+    assert.deepEqual(c.rows.map((r) => r.weightLbs), [35, 35]);
   });
 
   test('the increase highlight: badge text, and the pre-fill is the increased weight', () => {
@@ -164,7 +164,7 @@ describe('session view', () => {
     const c = card(view(log), 'goblet-squat');
     assert.equal(c.increased, true);
     assert.equal(c.increaseText, '↑ +5 lbs from 25 · Scheduled');
-    assert.deepEqual(c.rows.map((r) => r.weightLbs), [30, 30, 30]);
+    assert.deepEqual(c.rows.map((r) => r.weightLbs), [30, 30]);
     assert.equal(c.sourceLabel, 'Scheduled increase');
   });
 
@@ -189,9 +189,9 @@ describe('session view', () => {
   });
 
   test('the pushup ladder: level rows, the description, and the range follows the level', () => {
-    const log = makeLog();
-    log.session('2026-09-28', 'B', [atLevel('pushup', 3, [10, 10])]);
-    open(log, '2026-10-05', 'B', { id: 'sess_open' });
+    const log = makeLog().swap('A', 2, 'pushup');
+    log.session('2026-09-28', 'A', [atLevel('pushup', 3, [10, 10])]);
+    open(log, '2026-10-05', 'A', { id: 'sess_open' });
     let c = card(view(log), 'pushup');
     assert.deepEqual(c.rows.map((r) => r.levelNumber), [3, 3, 3]);
     assert.equal(c.rows[0].targetText, '8–15');
@@ -233,9 +233,9 @@ describe('session view', () => {
 
   test('cards say "Exercise N of M" in slot order, with no superset colour or Finisher', () => {
     const a = view(open());
-    assert.deepEqual(cards(a).map((c) => c.chipText), [1, 2, 3, 4, 5, 6].map((n) => `Exercise ${n} of 6`));
+    assert.deepEqual(cards(a).map((c) => c.chipText), [1, 2, 3, 4, 5, 6, 7].map((n) => `Exercise ${n} of 7`));
     const c = view(open(makeLog(), '2026-11-02', 'C'));
-    assert.deepEqual(cards(c).map((x) => x.chipText), [1, 2, 3, 4, 5].map((n) => `Exercise ${n} of 5`));
+    assert.deepEqual(cards(c).map((x) => x.chipText), [1, 2, 3, 4, 5, 6, 7].map((n) => `Exercise ${n} of 7`));
     assert.ok(cards(a).every((x) => !('ssClass' in x) && !('partnerName' in x)));
   });
 
@@ -260,9 +260,9 @@ describe('session view', () => {
     const log = makeLog();
     log.session('2026-10-05', 'A', [lift('goblet-squat', 20, [10, 10, 10]), lift('db-bench-press', 20, [10])], { finished: false, id: 'sess_open' });
     const v = view(log);
-    assert.deepEqual([card(v, 'goblet-squat').mode, card(v, 'db-bench-press').mode, card(v, 'face-pull').mode], ['done', 'done', 'input']);
+    assert.deepEqual([card(v, 'goblet-squat').mode, card(v, 'db-bench-press').mode, card(v, 'reverse-pec-deck').mode], ['done', 'done', 'input']);
     assert.equal(card(v, 'goblet-squat').summaryText, '20 lbs × 10, 10, 10');
-    assert.deepEqual([v.exercisesDone, v.exerciseCount, v.loggedSets, v.plannedSets], [2, 6, 4, 16]);
+    assert.deepEqual([v.exercisesDone, v.exerciseCount, v.loggedSets, v.plannedSets], [2, 7, 4, 17]);
     const reopened = { ...emptyDraft('sess_open'), editing: { 'goblet-squat': true } };
     assert.equal(card(view(log, reopened), 'goblet-squat').mode, 'editing');
     assert.deepEqual(card(view(log, reopened), 'goblet-squat').rows.map((r) => r.status), ['editing', 'editing', 'editing']);
@@ -275,9 +275,10 @@ describe('session view', () => {
     assert.equal(card(view(open()), 'goblet-squat').setsDiffer, false);
   });
 
-  test('a slot with nothing to swap to has no swap button (none in the seed has zero, but the rule holds)', () => {
+  test('a slot with nothing to swap to has no swap button (the hammer curl and the lateral raise)', () => {
     const v = view(open(makeLog(), '2026-10-05', 'C'));
-    assert.ok(cards(v).every((c) => c.swapOptions.length >= 2));
+    assert.deepEqual(cards(v).filter((c) => !c.canSwap).map((c) => c.exerciseId), ['cross-body-hammer-curl', 'db-lateral-raise']);
+    assert.ok(cards(v).filter((c) => !c.canSwap).every((c) => c.optionGroups.alternatives.length === 0));
   });
 
   test('sets logged for an exercise that left the plan stay visible as their own card', () => {
@@ -293,7 +294,7 @@ describe('session view', () => {
   });
 
   test('cues: notes, tags, demo, attribution and the pushup rationale', () => {
-    const c = card(view(open(makeLog(), '2026-10-05', 'B')), 'pushup');
+    const c = card(view(open(makeLog().swap('A', 2, 'pushup'))), 'pushup');
     assert.match(c.cues.notes, /straight line from head to heels/);
     assert.match(c.cues.rationale, /Baseline was 15, 15, 10, 5/);
     assert.equal(c.cues.ladder.length, 6);
@@ -307,7 +308,7 @@ describe('session view', () => {
     let d = setRowField(emptyDraft('sess_open'), 'goblet-squat', 1, 'weightLbs', 25);
     d = { ...d, notes: 'typing…' };
     const v = view(log, d);
-    assert.deepEqual(card(v, 'goblet-squat').rows.map((r) => r.weightLbs), [25, 25, 25]);
+    assert.deepEqual(card(v, 'goblet-squat').rows.map((r) => r.weightLbs), [25, 25]);
     assert.equal(v.notes, 'typing…');
     assert.equal(v.savedNotes, '');
     assert.equal(Object.hasOwn(v, 'backPainBefore') || Object.hasOwn(v, 'backPainAfter'), false, 'no back pain in the view (v1.16)');

@@ -2,6 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { describeError, describeEvent, describeRoundTrip, describeState, describeSync, needsSignIn, timeOfDay } from '../app/js/ui/format.js';
+import { isVideo } from '../app/js/ui/dom.js';
 import { AuthError } from '../app/js/store/auth.js';
 import { ApiError } from '../app/js/store/api.js';
 import { testNote } from '../app/js/store/events.js';
@@ -101,5 +102,12 @@ describe('the header save state', () => {
     assert.equal(line.kind, 'error');
     assert.match(line.text, /5 events saved here/);
     assert.equal(describeSaveState({ syncing: false, lastError: new AuthError('signed_out', '') }, 0).text, 'Sign in to sync');
+  });
+});
+
+describe('exercise pictures', () => {
+  test('an .mp4 is a video clip; a GIF, a WebP or nothing is not', () => {
+    assert.equal(isVideo('img/cross-body-hammer-curl.mp4'), true);
+    for (const url of ['img/plank.gif', 'img/goblet-carry.webp', '', null, undefined]) assert.equal(isVideo(url), false, String(url));
   });
 });

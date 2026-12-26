@@ -72,7 +72,6 @@ describe('logging (P-4, P-6)', () => {
   const plankWorld = async () => {
     const w = await makeWorld();
     const id = await w.actions.startSession();
-    await w.actions.swap(id, { slotNumber: 5, exerciseId: 'plank' });
     return { w, id };
   };
   const card = (w, id) => w.view(id).cards.find((c) => c.exerciseId === 'plank');
@@ -189,12 +188,12 @@ describe('an old log with TRX in it', () => {
   });
   test('History, the exercise page, the export and an open workout do not throw; the slot shows its default', () => {
     const log = old();
-    assert.equal(historyByExercise(log.state(), '2026-10-01')[0].rows[3].exerciseId, 'chest-supported-row');
+    assert.equal(historyByExercise(log.state(), '2026-10-01')[0].rows[3].exerciseId, 'one-arm-db-row');
     assert.equal(historyByDate(log.state(), '2026-10-01').length, 1);
     assert.equal(exerciseDetail(log.state(), 'trx-row', '2026-10-01'), null);
     assert.equal(eventsToCsv(log.events).split('\n').length, 7);
     log.session('2026-10-06', 'A', [atLevel('trx-row', 2, [10])], { finished: false, id: 'sess_open' });
     const v = sessionView(log.state(), 'sess_open', emptyDraft('sess_open'), Date.parse('2026-10-06T11:00:00-07:00'));
-    assert.deepEqual(v.cards.map((c) => c.exerciseId), ['goblet-squat', 'db-bench-press', 'db-romanian-deadlift', 'chest-supported-row', 'dead-bug', 'face-pull']);
+    assert.deepEqual(v.cards.map((c) => c.exerciseId), ['goblet-squat', 'db-bench-press', 'db-romanian-deadlift', 'one-arm-db-row', 'db-preacher-curl', 'reverse-pec-deck', 'plank']);
   });
 });
